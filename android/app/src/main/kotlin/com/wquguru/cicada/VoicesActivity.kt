@@ -54,7 +54,8 @@ class VoicesActivity : Activity() {
         head.setPadding(ui.dp(4), ui.dp(4), 0, ui.dp(10))
         page.addView(head)
 
-        val rows = VoiceCatalog.options(language, ling.config()).map { voiceRow(it, chosen) } + cloneRow(chosen)
+        val rows = VoiceCatalog.options(language, ling.config()).map { voiceRow(it, chosen) } +
+            if (VoiceCatalog.mingSupports(language)) listOf(cloneRow(chosen)) else emptyList()
         page.addView(ui.group(rows))
         page.addView(ui.helper(footnote(), Palette.tertiary).apply { setPadding(ui.dp(4), ui.dp(10), ui.dp(4), 0) })
     }

@@ -107,11 +107,13 @@ struct VoiceSection: View {
                 }
             }
             VStack(spacing: 0) {
-                ForEach(VoiceCatalog.options(for: language)) { v in
+                let opts = VoiceCatalog.options(for: language)
+                let showClone = VoiceCatalog.mingSupports(language)
+                ForEach(Array(opts.enumerated()), id: \.element.id) { idx, v in
                     row(v)
-                    Divider()
+                    if idx < opts.count - 1 || showClone { Divider() }
                 }
-                cloneRow
+                if showClone { cloneRow }
             }
             .background(RoundedRectangle(cornerRadius: 10).fill(Color.white))
             .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -268,8 +270,15 @@ struct VoiceCloneSheet: View {
     @State private var clonePlaying = false
 
     private var ownLocale: String {
-        if settings.speakFrom.isEmpty || settings.speakFrom == "system" { return "vi-VN" }
-        return settings.speakFromLang.locale
+        switch VoiceCatalog.key(for: settings.speakFromLang.locale) {
+        case "zh": return "zh-CN"
+        case "ja": return "ja-JP"
+        default: return "en-US"
+        }
+    }
+
+    private var previewLanguage: String {
+        VoiceCatalog.mingSupports(language) ? language : "en"
     }
 
     var body: some View {
@@ -364,7 +373,7 @@ struct VoiceCloneSheet: View {
                 }
                 Divider()
                 row(icon: clonePlaying ? nil : "play.fill", accent: true,
-                    title: L("用你的声音说\(targetTitle)"), detail: VoiceCatalog.sample(for: language), tag: L("对方会听到这个")) {
+                    title: L("用你的声音说\(targetTitle)"), detail: VoiceCatalog.sample(for: previewLanguage), tag: L("对方会听到这个")) {
                     playClone()
                 }
             }
@@ -383,7 +392,7 @@ struct VoiceCloneSheet: View {
     }
 
     private var targetTitle: String {
-        VoiceCatalog.languages.first { $0.key == VoiceCatalog.key(for: language) }?.title ?? targetName(language)
+        VoiceCatalog.languages.first { $0.key == VoiceCatalog.key(for: previewLanguage) }?.title ?? targetName(previewLanguage)
     }
 
     private var playing: Bool { player?.isPlaying ?? false }
@@ -425,10 +434,11 @@ struct VoiceCloneSheet: View {
         guard model.ling.clones, let data = try? Data(contentsOf: recorder.url) else { return }
         clonePlaying = true
         let ref = (audio: "data:audio/wav;base64," + data.base64EncodedString(), text: recorder.transcript)
-        let lang = VoiceCatalog.mingLanguage(for: language)
+        let target = previewLanguage
+        let lang = VoiceCatalog.mingLanguage(for: target)
         let ling = model.ling
         Task {
-            await model.speak.speak(VoiceCatalog.sample(for: language), language: language, device: AudioDevices.defaultOutput,
+            await model.speak.speak(VoiceCatalog.sample(for: target), language: target, device: AudioDevices.defaultOutput,
                                     route: .stream { text in ling.speech(text, voice: nil, reference: ref, language: lang) })
             clonePlaying = false
         }

@@ -36,6 +36,10 @@ enum VoiceCatalog {
         return base.isEmpty ? "en" : base
     }
 
+    static func mingSupports(_ code: String) -> Bool {
+        ["en", "zh", "ja", "ko", "de", "fr", "es"].contains(key(for: code))
+    }
+
     static func mingLanguage(for code: String) -> String? {
         let k = key(for: code)
         return ["ja", "ko", "de", "fr", "es"].contains(k) ? k : nil
@@ -272,7 +276,6 @@ enum VoiceReference {
         switch VoiceCatalog.key(for: locale) {
         case "zh": "大家好，我是这次会议的主持人。今天我们主要讨论新产品的上线计划，包括时间安排、测试范围和市场推广。请大家先看一下屏幕上的议程。"
         case "ja": "皆さん、こんにちは。今日の会議では、新製品の発売計画について話し合います。スケジュール、テストの範囲、そしてマーケティングについて順番に確認しましょう。"
-        case "vi": "Xin chào mọi người, cảm ơn đã tham gia. Hôm nay chúng ta sẽ cùng xem qua kế hoạch ra mắt sản phẩm mới: lịch trình, phạm vi kiểm thử và kế hoạch truyền thông. Hãy bắt đầu với chương trình trên màn hình."
         default: "Hello everyone, thanks for joining. Today we'll walk through the launch plan for the new product: the schedule, what we still need to test, and how we'll tell people about it. Let's start with the agenda on the screen."
         }
     }
@@ -367,10 +370,7 @@ final class VoiceRecorder: ObservableObject {
         phase = .checking
         let url = url, locale = locale
         Task {
-            var text = await Self.transcribe(url, locale: locale)
-            if text.count < 6 && VoiceCatalog.key(for: locale) == "vi" && Self.hasSpeech(url) {
-                text = VoiceReference.passage(for: locale)
-            }
+            let text = await Self.transcribe(url, locale: locale)
             self.transcript = text
             guard text.count >= 6 else { self.phase = .failed(L("没听清录音内容，请换个安静的地方再录一次")); return }
             let pace = VoiceReference.pace(of: url, text: text)
@@ -404,18 +404,6 @@ final class VoiceRecorder: ObservableObject {
               let buf = AVAudioPCMBuffer(pcmFormat: f.processingFormat, frameCapacity: AVAudioFrameCount(f.length)),
               (try? f.read(into: buf)) != nil else { return "" }
         return await LoopbackTest.transcribe([buf], locale: locale)
-    }
-
-    private static func hasSpeech(_ url: URL) -> Bool {
-        guard let f = try? AVAudioFile(forReading: url),
-              let buf = AVAudioPCMBuffer(pcmFormat: f.processingFormat, frameCapacity: AVAudioFrameCount(f.length)),
-              (try? f.read(into: buf)) != nil,
-              let ch = buf.floatChannelData?[0] else { return false }
-        let n = Int(buf.frameLength)
-        guard n > 0 else { return false }
-        var sumSq = 0.0
-        for i in 0..<n { let s = Double(ch[i]); sumSq += s * s }
-        return sqrt(sumSq / Double(n)) > 0.005
     }
 }
 #endif

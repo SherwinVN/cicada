@@ -1111,7 +1111,7 @@ final class AppModel: ObservableObject {
         }
         let lang = VoiceCatalog.mingLanguage(for: language)
         if id == "clone" {
-            guard ling.clones else { return .system(nil) }
+            guard ling.clones, VoiceCatalog.mingSupports(language) else { return .system(nil) }
             guard let ref = VoiceReference.reference() else { return .system(nil) }
             return .stream { [weak self] text in
                 self?.ling.speech(text, voice: nil, reference: ref, language: lang)

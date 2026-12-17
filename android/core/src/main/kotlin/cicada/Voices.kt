@@ -16,6 +16,8 @@ object VoiceCatalog {
 
     fun title(code: String): String = languages.firstOrNull { it.first == key(code) }?.second ?: code
 
+    fun mingSupports(code: String): Boolean = key(code) in listOf("en", "zh", "ja", "ko", "de", "fr", "es")
+
     fun mingLanguage(code: String): String? = key(code).takeIf { it in listOf("ja", "ko", "de", "fr", "es") }
 
     fun ming(language: String): List<VoiceOption> {
@@ -49,7 +51,7 @@ object VoiceCatalog {
         val id = voices[key(language)] ?: return fallback
         return when {
             id == PHONE -> id
-            id == CLONE -> if (canClone) id else fallback
+            id == CLONE -> if (canClone && mingSupports(language)) id else fallback
             speaks && remote(language, config).any { it.id == id } -> id
             else -> fallback
         }
