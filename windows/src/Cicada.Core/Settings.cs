@@ -30,7 +30,7 @@ public sealed class AppSettings
     [JsonPropertyName("onboarded")] public bool Onboarded { get; set; }
     [JsonPropertyName("heardSystemAudio")] public bool HeardSystemAudio { get; set; }
     [JsonPropertyName("sampleSeen")] public bool SampleSeen { get; set; }
-    [JsonPropertyName("uiLanguage")] public string UiLanguage { get; set; } = "system";
+    [JsonPropertyName("uiLanguage")] public string UiLanguage { get; set; } = "vi";
     [JsonPropertyName("subtitleSize")] public int SubtitleSize { get; set; } = 24;
     [JsonPropertyName("recordAudio")] public bool RecordAudio { get; set; } = true;
     [JsonPropertyName("exportOn")] public bool ExportOn { get; set; }
