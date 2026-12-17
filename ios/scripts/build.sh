@@ -109,15 +109,15 @@ for p in "$PLIST" "${EXTS[@]/%//Info.plist}"; do
 done
 if [[ "${RELEASE:-}" != 1 ]]; then
   STAMP="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo local) @ $(git rev-parse --short HEAD 2>/dev/null || echo none)"
-  /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.indaloop.cicada.dev" \
+  /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.sherwinvn.sohopai.dev" \
     -c "Set :CFBundleName Cicada Dev" -c "Set :CFBundleDisplayName Cicada Dev" \
     -c "Add :LiveSubsDev string $STAMP" \
-    -c "Set :BGTaskSchedulerPermittedIdentifiers:0 com.indaloop.cicada.dev.import" \
+    -c "Set :BGTaskSchedulerPermittedIdentifiers:0 com.sherwinvn.sohopai.dev.import" \
     -c "Add :CFBundleURLTypes array" -c "Add :CFBundleURLTypes:0 dict" \
     -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string cicada-dev" \
     "$PLIST"
-  /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.indaloop.cicada.dev.live" "$APPEX/Info.plist"
-  [[ -n "${CAST:-}" ]] && /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.indaloop.cicada.dev.broadcast" "$CAST/Info.plist"
+  /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.sherwinvn.sohopai.dev.live" "$APPEX/Info.plist"
+  [[ -n "${CAST:-}" ]] && /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.sherwinvn.sohopai.dev.broadcast" "$CAST/Info.plist"
 fi
 if [[ "${DEVICE:-}" != 1 ]]; then
   for e in "${EXTS[@]}"; do codesign --force --sign - "$e" 2>/dev/null; done

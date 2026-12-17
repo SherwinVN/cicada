@@ -5,7 +5,7 @@ import ReplayKit
 
 @objc(SampleHandler)
 final class SampleHandler: RPBroadcastSampleHandler, @unchecked Sendable {
-    private let queue = DispatchQueue(label: "com.indaloop.cicada.broadcast", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.sherwinvn.sohopai.broadcast", qos: .userInitiated)
     private var connection: NWConnection?
     private var ready = false
     private var done = false

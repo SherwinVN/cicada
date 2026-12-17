@@ -819,7 +819,7 @@ final class RoomAudio: @unchecked Sendable {
     private var castSound = false
 
     private var engine = AVAudioEngine()
-    private let queue = DispatchQueue(label: "com.indaloop.cicada.room", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.sherwinvn.sohopai.room", qos: .userInitiated)
     private var toRecognizer = PCMConverter()
     private let toVoice = PCMConverter()
     private let voiceFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16_000, channels: 1, interleaved: false)!

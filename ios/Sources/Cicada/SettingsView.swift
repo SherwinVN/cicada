@@ -158,6 +158,11 @@ struct SettingsView: View {
                         .font(.footnote).foregroundStyle(Ink.tertiary)
                         .frame(maxWidth: .infinity)
                         .padding(.top, 28)
+                    Text(verbatim: "Sổ Họp AI · Lê Văn Trung (SherwinVN)\nlevantrungeale28595@gmail.com · 0353814306\nBased on Cicada (Apache 2.0) · WeSpeaker (CC BY 4.0)")
+                        .font(.caption2).foregroundStyle(Ink.tertiary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 6)
                     Button {
                         UIPasteboard.general.string = model.diagnosticsReport
                         copiedDiagnostics = true

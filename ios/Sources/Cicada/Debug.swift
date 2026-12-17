@@ -3,7 +3,7 @@ import UIKit
 import os
 
 enum DebugChannel {
-    static let name = "com.indaloop.cicada.debug" as CFString
+    static let name = "com.sherwinvn.sohopai.debug" as CFString
     static var file: URL {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("debug-command")
     }

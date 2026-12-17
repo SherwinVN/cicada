@@ -98,7 +98,12 @@ sealed partial class SettingsWindow : Window
 
     public static string UpdateHint(UpdateChecker.Update u) => u.Setup is not null ? L("安装后自动重新打开") : L("下载后解压，替换旧的知了");
 
-    static FrameworkElement Credit() { var t = Ui.Helper(L("说话人识别用 WeSpeaker 的声纹模型（CC BY 4.0）")); t.Margin = new Thickness(6, 0, 0, 0); return t; }
+    static FrameworkElement Credit()
+    {
+        var t = Ui.Helper("Sổ Họp AI · Lê Văn Trung (SherwinVN) · levantrungeale28595@gmail.com · 0353814306\nBased on Cicada (Apache 2.0) · " + L("说话人识别用 WeSpeaker 的声纹模型（CC BY 4.0）"));
+        t.Margin = new Thickness(6, 0, 0, 0);
+        return t;
+    }
 
     public void Show(string id)
     {

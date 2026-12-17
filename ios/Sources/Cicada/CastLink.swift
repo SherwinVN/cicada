@@ -14,7 +14,7 @@ final class CastLink: @unchecked Sendable {
 
     var onAudio: ((AVAudioPCMBuffer) -> Void)?
     var onState: (@MainActor (State) -> Void)?
-    private let queue = DispatchQueue(label: "com.indaloop.cicada.cast", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.sherwinvn.sohopai.cast", qos: .userInitiated)
     private var listener: NWListener?
     private var connection: NWConnection?
     private let token = UUID().uuidString

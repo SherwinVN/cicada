@@ -332,7 +332,7 @@ final class FaceToFace: ObservableObject {
 
 final class FaceMic: @unchecked Sendable {
     private var engine = AVAudioEngine()
-    private let queue = DispatchQueue(label: "com.indaloop.cicada.face")
+    private let queue = DispatchQueue(label: "com.sherwinvn.sohopai.face")
     private let convert = PCMConverter()
     private var stream: RecognitionStream?
     var onLevel: ((Float, Double) -> Void)?

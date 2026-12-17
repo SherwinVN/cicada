@@ -12,7 +12,7 @@ struct CicadaLiveBundle: WidgetBundle {
 
 struct StartListeningControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "com.indaloop.cicada.start") {
+        StaticControlConfiguration(kind: "com.sherwinvn.sohopai.start") {
             ControlWidgetButton(action: StartListeningIntent()) {
                 Label("开始听", systemImage: "mic.fill")
             }

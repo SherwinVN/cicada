@@ -26,12 +26,12 @@ for A in $ARCHS; do
   else
     SUFFIX="macOS-AppleSilicon"
   fi
-  NAME="Cicada-$VERSION-$SUFFIX"
+  NAME="SoHopAI-$VERSION-$SUFFIX"
 
   ARCH="$A" RELEASE=1 scripts/build.sh
   APP=build/Cicada.app
   ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Contents/Info.plist")
-  [[ "$ID" == com.wquguru.cicada ]] || { echo "Not a release build: $ID" >&2; exit 1; }
+  [[ "$ID" == com.sherwinvn.sohopai ]] || { echo "Not a release build: $ID" >&2; exit 1; }
 
   ditto -c -k --keepParent "$APP" "build/$NAME.zip"
   if [[ -n "${SIGN_IDENTITY:-}" ]]; then

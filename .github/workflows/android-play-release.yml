@@ -23,11 +23,11 @@ on:
       build_macos:
         description: "Also build macOS (.dmg + .zip)"
         type: boolean
-        default: false
+        default: true
       build_windows:
         description: "Also build Windows (win-x64 + win-arm64 .zip)"
         type: boolean
-        default: false
+        default: true
       create_github_release:
         description: "Publish GitHub Release with all built files"
         type: boolean
@@ -159,8 +159,8 @@ jobs:
         with:
           name: release-macos
           path: |
-            build/Cicada-*.dmg
-            build/Cicada-*.zip
+            build/*.dmg
+            build/*.zip
 
   windows:
     needs: version

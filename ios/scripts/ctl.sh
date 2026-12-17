@@ -2,7 +2,7 @@
 set -euo pipefail
 DEVICE=booted
 if [[ ${1:-} == -d ]]; then DEVICE=$2; shift 2; fi
-APP=com.indaloop.cicada.dev
+APP=com.sherwinvn.sohopai.dev
 
 if xcrun devicectl list devices 2>/dev/null | grep -v simulated | grep -q -- "$DEVICE"; then
     case ${1:-} in
@@ -24,4 +24,4 @@ fi
 
 DATA=$(xcrun simctl get_app_container "$DEVICE" $APP data)
 printf '%s\n' "$@" >> "$DATA/Library/Caches/debug-command"
-xcrun simctl spawn "$DEVICE" notifyutil -p com.indaloop.cicada.debug
+xcrun simctl spawn "$DEVICE" notifyutil -p com.sherwinvn.sohopai.debug

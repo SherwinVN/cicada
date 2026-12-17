@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 DEVICE=${1:-"iPhone 18 Pro"}; shift || true
-ID=com.indaloop.cicada.dev
+ID=com.sherwinvn.sohopai.dev
 
 xcrun simctl boot "$DEVICE" 2>/dev/null || true
 xcrun simctl bootstatus "$DEVICE" -b >/dev/null
