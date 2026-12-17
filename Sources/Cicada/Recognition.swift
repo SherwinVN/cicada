@@ -61,7 +61,7 @@ enum Recognition {
     static var recordTrack: Bool { host == nil && !cloudOnly && !legacy && !dictationModel && !recordTrackOff }
 
     static func startRecord(_ locale: String, format: AVAudioFormat) async throws -> RecordHearing? {
-        guard recordTrack, #available(macOS 26, *) else { return nil }
+        guard recordTrack, !locale.hasPrefix("vi"), #available(macOS 26, *) else { return nil }
         return try await RecordTrack.start(locale, format: format)
     }
 
@@ -115,7 +115,8 @@ enum Recognition {
     static func installedLocales() async -> Set<String> {
         if cloudOnly { return Set(sourceLanguages.map(\.locale)) }
         if !legacy, #available(macOS 26, *) {
-            let installed = dictationModel ? await DictationTranscriber.installedLocales : await SpeechTranscriber.installedLocales
+            let installed = dictationModel ? await DictationTranscriber.installedLocales
+                : await SpeechTranscriber.installedLocales + DictationTranscriber.installedLocales.filter { $0.identifier(.bcp47).hasPrefix("vi") }
             return Set(installed.map { $0.identifier(.bcp47) })
         }
         return Set(sourceLanguages.map(\.locale).filter { LegacyStream.onDevice($0) })
@@ -253,7 +254,7 @@ final class Analyzer: RecognitionStream, @unchecked Sendable {
     }
 
     static func module(_ locale: String, drafts: Bool = false, confidence: Bool = false) -> any SpeechModule {
-        guard Recognition.dictationModel else { return transcriber(locale, drafts: drafts, confidence: confidence) }
+        guard Recognition.dictationModel || locale.hasPrefix("vi") else { return transcriber(locale, drafts: drafts, confidence: confidence) }
         return DictationTranscriber(locale: Locale(identifier: locale), contentHints: [.farField], transcriptionOptions: [.punctuation],
                                     reportingOptions: drafts ? [.volatileResults, .frequentFinalization] : [],
                                     attributeOptions: confidence ? [.audioTimeRange, .transcriptionConfidence] : [.audioTimeRange])
