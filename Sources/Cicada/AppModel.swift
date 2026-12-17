@@ -295,9 +295,10 @@ final class AppModel: ObservableObject {
         }
         speak.liveSpeak = { [weak self] wav, _, to, onText in
             guard let self, self.settings.provider.id == .gemini, let key = self.ling.key else { return nil }
+            let voiceID = self.voiceID(for: to) ?? ""
+            if voiceID.hasPrefix("system:") { return nil }
             let h = self.settings.aiConfig.hearModel ?? ""
             let model = h.lowercased().contains("live") ? h : "gemini-4-live-translate"
-            let voiceID = self.voiceID(for: to) ?? ""
             let voiceName = voiceID.hasPrefix("cloud:") ? String(voiceID.dropFirst("cloud:".count)) : "Kore"
             return GeminiLiveClient.translateSpeech(apiKey: key, model: model, target: to, voiceName: voiceName,
                                                     wav: wav, onText: onText)

@@ -287,7 +287,7 @@ final class VoiceRecorder: ObservableObject {
     @Published private(set) var level: Float = 0
     @Published private(set) var transcript = ""
 
-    static let maxSeconds = 10.0
+    static let maxSeconds = 15.0
     static let minSeconds = 5.0
 
     private let engine = AVAudioEngine()

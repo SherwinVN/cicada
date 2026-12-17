@@ -6,7 +6,7 @@ import kotlin.math.sqrt
 
 object VoiceReference {
     const val MIN_SECONDS = 5.0
-    const val MAX_SECONDS = 10.0
+    const val MAX_SECONDS = 15.0
 
     val folder get() = File(Paths.root, "voice")
     val audio get() = File(folder, "reference.wav")

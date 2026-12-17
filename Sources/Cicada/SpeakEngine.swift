@@ -640,7 +640,16 @@ final class SpeakEngine {
                 debugLog("speak: quiet press, but the on-device recognizer heard \(text.count) chars: sending")
             }
             if !text.isEmpty { onLive?(.translating, text, "") }
-            if let liveSpeak, let wav, let device = outputDevice(), (!quiet || !text.isEmpty) {
+            let short = EchoMatch.units(text).count < 3
+            var echo = false
+            if pressHandsFree, !text.isEmpty, !short { echo = await meetingSaid?(text, pressStarted, released) == true }
+            if pressHandsFree, !text.isEmpty, short || echo {
+                debugLog("hands-free: \(text.count) chars, \(short ? "too short" : "the meeting's own words"): nothing sent")
+                phase = .idle
+                onLive?(.idle, "", "")
+                return
+            }
+            if let liveSpeak, let wav, let device = outputDevice(), (!text.isEmpty ? !PressSpeech.filler(text) : !quiet) {
                 var liveOrig = text
                 var liveTrans = ""
                 if let liveStream = liveSpeak(wav, from, to, { orig, trans in
@@ -650,14 +659,29 @@ final class SpeakEngine {
                         self.onLive?(.speaking, liveOrig, liveTrans)
                     }
                 }) {
+                    let liveAt = Date()
                     phase = .speaking
                     if await speakStream(liveStream, device: device) {
                         let finalOrig = liveOrig.isEmpty ? text : liveOrig
                         let finalTrans = liveTrans
-                        if probe == nil && !finalOrig.isEmpty {
-                            onUtterance?(finalOrig, finalTrans, from, to, Date().timeIntervalSince(pressStarted))
+                        if let probe {
+                            probe.text = finalOrig
+                            probe.textAt = liveAt
+                            probe.translation = finalTrans
+                            probe.translatedAt = firstAudioAt ?? Date()
+                            probe.via = "gemini-live"
+                            probe.from = from
+                            probe.to = to
+                            probe.firstAudioAt = firstAudioAt
+                            probe.voice = "gemini-live"
+                            probe.device = device
+                            probe.finish()
+                        } else {
+                            if !finalOrig.isEmpty {
+                                onUtterance?(finalOrig, finalTrans, from, to, Date().timeIntervalSince(pressStarted))
+                            }
+                            if let first = firstAudioAt { onLatency?(first.timeIntervalSince(released)) }
                         }
-                        if let first = firstAudioAt { onLatency?(first.timeIntervalSince(released)) }
                         if phase == .speaking { phase = .idle }
                         onLive?(.idle, finalOrig, finalTrans)
                         return
@@ -673,15 +697,6 @@ final class SpeakEngine {
             }
             debugLog("speak: on-device heard \(text.count) chars, Ming \(heard.map { "\($0.original.count)" } ?? "-") chars")
             if let heard { text = heard.original }
-            let short = EchoMatch.units(text).count < 3
-            var echo = false
-            if pressHandsFree, !text.isEmpty, !short { echo = await meetingSaid?(text, pressStarted, released) == true }
-            if pressHandsFree, !text.isEmpty, short || echo {
-                debugLog("hands-free: \(text.count) chars, \(short ? "too short" : "the meeting's own words"): nothing sent")
-                phase = .idle
-                onLive?(.idle, "", "")
-                return
-            }
             let textAt = Date()
             probe?.text = text
             probe?.textAt = textAt

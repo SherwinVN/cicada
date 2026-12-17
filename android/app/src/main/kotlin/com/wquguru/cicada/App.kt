@@ -115,9 +115,9 @@ class CicadaApp : Application() {
         listen.onSaidLive = { pcm, lang, onText ->
             val cfg = ling.config()
             val apiKey = key.read()
-            if (cfg.provider.id == "gemini" && !apiKey.isNullOrBlank()) {
+            val vid = voiceId(lang)
+            if (cfg.provider.id == "gemini" && !apiKey.isNullOrBlank() && vid != VoiceCatalog.PHONE) {
                 val model = if (cfg.hearModel.contains("live", ignoreCase = true)) cfg.hearModel else "gemini-4-live-translate"
-                val vid = voiceId(lang)
                 val vname = if (vid.startsWith(VoiceCatalog.CLOUD)) vid.removePrefix(VoiceCatalog.CLOUD) else "Kore"
                 listen.muted = true
                 changed()
