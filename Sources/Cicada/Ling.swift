@@ -273,6 +273,9 @@ final class LingClient: ObservableObject {
                 _ = try await post("chat/completions", body: ["model": "Ling-3.0-tiny", "messages": [["role": "user", "content": "hi"]],
                                                              "max_tokens": 1, "thinking": ["type": "disabled"]], key: key, timeout: 15)
                 r.pass(upTo: .text, seconds: Date().timeIntervalSince(started))
+            case .gemini:
+                _ = try await get("models", key: key)
+                r.pass(upTo: .key, seconds: Date().timeIntervalSince(started))
             case .openrouter:
                 let info = try await get("key", key: key)
                 r.pass(upTo: .key, seconds: Date().timeIntervalSince(started))
@@ -643,6 +646,37 @@ final class LingClient: ObservableObject {
                     if firstAudio == nil { firstAudio = Date().timeIntervalSince(started) }
                     cont.yield(pcm)
                 }
+                if c.provider.id == .gemini {
+                    var gReq = URLRequest(url: URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(voiceModel):generateContent")!)
+                    gReq.httpMethod = "POST"
+                    gReq.timeoutInterval = 20
+                    gReq.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                    gReq.setValue(key, forHTTPHeaderField: "x-goog-api-key")
+                    let ids = c.voices.map(\.id)
+                    let voiceName = voice.flatMap { ids.contains($0) ? $0 : nil } ?? ids.first ?? "Kore"
+                    let gBody: [String: Any] = [
+                        "contents": [["parts": [["text": text]]]],
+                        "generationConfig": [
+                            "responseModalities": ["AUDIO"],
+                            "speechConfig": ["voiceConfig": ["prebuiltVoiceConfig": ["voiceName": voiceName]]]
+                        ]
+                    ]
+                    gReq.httpBody = try? JSONSerialization.data(withJSONObject: gBody)
+                    do {
+                        let (data, resp) = try await URLSession.shared.data(for: gReq)
+                        let status = (resp as? HTTPURLResponse)?.statusCode ?? 0
+                        guard status == 200 else {
+                            if status == 401 || status == 403 { self.keyState = .invalid; throw Failure.invalidKey }
+                            if status == 429 { throw Failure.rateLimited }
+                            throw Failure.http(status)
+                        }
+                        if let pcm = Self.parseGeminiAudio(data) { yield(pcm); cont.finish() }
+                        else { cont.finish(throwing: Failure.parse) }
+                    } catch {
+                        cont.finish(throwing: error)
+                    }
+                    return
+                }
                 var req = URLRequest(url: base.appendingPathComponent("audio/speech"))
                 req.httpMethod = "POST"
                 req.timeoutInterval = 20
@@ -919,5 +953,20 @@ final class LingClient: ObservableObject {
                 self.pump(gate)
             }
         }
+    }
+
+    static func parseGeminiAudio(_ data: Data) -> Data? {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let candidates = root["candidates"] as? [[String: Any]],
+              let content = candidates.first?["content"] as? [String: Any],
+              let parts = content["parts"] as? [[String: Any]] else { return nil }
+        for part in parts {
+            let inline = (part["inlineData"] ?? part["inline_data"]) as? [String: Any]
+            if let b64 = inline?["data"] as? String, !b64.isEmpty, let raw = Data(base64Encoded: b64) {
+                if raw.count >= 44, raw.prefix(4) == Data("RIFF".utf8) { return raw.dropFirst(44) }
+                return raw
+            }
+        }
+        return nil
     }
 }

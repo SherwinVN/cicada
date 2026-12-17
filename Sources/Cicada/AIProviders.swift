@@ -2,7 +2,7 @@ import Foundation
 
 struct AIProvider: Identifiable, Equatable {
     enum Kind: String, CaseIterable, Identifiable {
-        case ling, openrouter, zenmux, openai, custom
+        case ling, gemini, openrouter, zenmux, openai, custom
         var id: String { rawValue }
     }
 
@@ -36,6 +36,14 @@ struct AIProvider: Identifiable, Equatable {
         CloudVoice(id: "Charon", gender: L("男")), CloudVoice(id: "Puck", gender: L("男")),
     ]
 
+    static let googleGemini = AIProvider(
+        id: .gemini, name: "Google Gemini", base: URL(string: "https://generativelanguage.googleapis.com/v1beta/openai/"),
+        site: URL(string: "https://aistudio.google.com/apikey"),
+        textModels: [Model(id: "gemini-3.1-flash-lite", note: L("更快")), Model(id: "gemini-2.5-flash", note: L("更准"))],
+        voiceModels: [Model(id: "gemini-3.8-flash-lite-tts", note: L("更省")),
+                      Model(id: "gemini-3.8-flash-tts", note: L("效果和价格最均衡"))],
+        voices: gemini, clones: false, hearsAudio: true, spacing: 0.1)
+
     static let openrouter = AIProvider(
         id: .openrouter, name: "OpenRouter", base: URL(string: "https://openrouter.ai/api/v1/"),
         site: URL(string: "https://openrouter.ai/settings/keys"),
@@ -64,7 +72,7 @@ struct AIProvider: Identifiable, Equatable {
         id: .custom, name: L("自定义服务"), base: nil, site: nil,
         textModels: [], voiceModels: [], voices: [], clones: false, hearsAudio: false, spacing: 0.1)
 
-    static let all: [AIProvider] = [.ling, .openrouter, .zenmux, .openai, .custom]
+    static let all: [AIProvider] = [.ling, .googleGemini, .openrouter, .zenmux, .openai, .custom]
 
     static func named(_ raw: String) -> AIProvider { all.first { $0.id.rawValue == raw } ?? .ling }
 
@@ -148,6 +156,9 @@ struct AIConfig: Equatable {
             body["max_tokens"] = maxTokens
             body["temperature"] = 0.2
             body["thinking"] = ["type": "disabled"]
+        case .gemini:
+            body["max_tokens"] = maxTokens
+            body["temperature"] = 0.2
         case .openrouter, .zenmux:
             body["max_tokens"] = maxTokens
             body["temperature"] = 0.2

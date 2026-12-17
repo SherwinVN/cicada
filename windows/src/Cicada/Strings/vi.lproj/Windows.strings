@@ -369,3 +369,6 @@
 "已停止记录；插好麦克风后再开始听。" = "Đã dừng ghi; hãy cắm lại micro rồi bắt đầu nghe.";
 "听不到电脑的声音了" = "Không nghe được âm thanh máy tính nữa";
 "已停止记录；稍后再开始听，或重启电脑后再试。" = "Đã dừng ghi; thử bắt đầu nghe lại sau hoặc khởi động lại máy tính.";
+"Live API · 实时翻译" = "Live API · Dịch trực tiếp";
+"Live API · 实时转写" = "Live API · Chép lời trực tiếp";
+"REST · 稳定兜底" = "REST · Dự phòng ổn định";

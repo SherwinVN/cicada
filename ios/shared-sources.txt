@@ -35,3 +35,4 @@ Sources/Cicada/HandsFree.swift
 Sources/Cicada/TranscriptSearch.swift
 Sources/Cicada/ModelProblem.swift
 Sources/Cicada/RecordRefiner.swift
+Sources/Cicada/GeminiLiveClient.swift

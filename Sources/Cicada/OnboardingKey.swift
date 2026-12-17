@@ -11,7 +11,7 @@ struct OnboardingKeyStep: View {
     @State private var keyHint: (text: String, service: AIProvider.Kind?, key: String)?
     private var other: Bool { settings.provider.id != .ling }
 
-    private static let others: [AIProvider] = [.openrouter, .zenmux, .openai]
+    private static let others: [AIProvider] = [.googleGemini, .openrouter, .zenmux, .openai]
 
     static let platform = URL(string: "https://chat.ant-ling.com/platform/api")!
 
@@ -51,7 +51,7 @@ struct OnboardingKeyStep: View {
                             .font(.system(size: 12)).foregroundStyle(Palette.secondary)
                         Spacer()
                         if !Recognition.cloudOnly {
-                            Button(L("用不了 Ling？")) { switchTo(.openrouter) }.buttonStyle(.plain)
+                            Button(L("用不了 Ling？")) { switchTo(.googleGemini) }.buttonStyle(.plain)
                                 .font(.system(size: 12)).foregroundStyle(Palette.secondary).underline()
                         }
                     }

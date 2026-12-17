@@ -118,7 +118,7 @@ struct AICheck: Equatable {
     static func isOK(_ s: State) -> Bool { if case .ok = s { true } else { false } }
 
     static func firstStep(_ provider: AIProvider.Kind) -> StepID {
-        provider == .openrouter || provider == .openai ? .key : .text
+        provider == .gemini || provider == .openrouter || provider == .openai ? .key : .text
     }
 
     static func classify(_ failure: LingClient.Failure, at step: StepID) -> (StepID, Reason, Int?)? {
@@ -136,6 +136,7 @@ struct AICheck: Equatable {
 
     static func owner(ofKey key: String) -> (service: AIProvider.Kind, management: Bool)? {
         let k = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        if k.hasPrefix("AIza") { return (.gemini, false) }
         if k.hasPrefix("sk-or-") { return (.openrouter, false) }
         if k.hasPrefix("sk-payg") { return (.zenmux, false) }
         if k.hasPrefix("sk-mgmt") { return (.zenmux, true) }

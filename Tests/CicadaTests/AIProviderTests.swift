@@ -76,8 +76,8 @@ struct AIProviderTests {
     }
 
     @Test func onlyLingClonesAndHearsAudio() {
-        for p in AIProvider.all { #expect(p.clones == (p.id == .ling) && p.hearsAudio == (p.id == .ling)) }
-        #expect(!AIProvider.openai.hasVoices && AIProvider.zenmux.hasVoices && AIProvider.openrouter.hasVoices)
+        for p in AIProvider.all { #expect(p.clones == (p.id == .ling) && p.hearsAudio == (p.id == .ling || p.id == .gemini)) }
+        #expect(!AIProvider.openai.hasVoices && AIProvider.googleGemini.hasVoices && AIProvider.zenmux.hasVoices && AIProvider.openrouter.hasVoices)
     }
 
     @Test func wavHeaderIsStripped() {

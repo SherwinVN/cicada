@@ -193,7 +193,7 @@ sealed class Onboarding : Window
         }
         else if (step == 0)
         {
-            var other = Ui.LinkText(L("用不了 Ling？"), () => Switch("openrouter"));
+            var other = Ui.LinkText(L("用不了 Ling？"), () => Switch("gemini"));
             other.Foreground = Palette.Secondary;
             left = Ui.Row(16, Ui.Row(8, Ui.Icon(Icons.Lock, 14, Palette.Secondary), Ui.Text(L("key 加密存在这台电脑上，只发给 Ling"), 13, Palette.Secondary, wrap: false)), other);
         }
@@ -257,7 +257,7 @@ sealed class Onboarding : Window
     // MARK: 1 · 用其他服务 (OnboardingKey.swift › otherEntry)
 
     bool Other => app.Settings.AiProvider != "ling";
-    static readonly string[] Others = ["openrouter", "zenmux"];
+    static readonly string[] Others = ["gemini", "openrouter", "zenmux"];
 
     void Switch(string provider)
     {

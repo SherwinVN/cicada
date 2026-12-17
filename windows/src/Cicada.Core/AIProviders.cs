@@ -18,6 +18,11 @@ public sealed record AIProvider(string Id, string Name, string? Base, string? Si
         [new("Ling-3.1-flash", "更准"), new("Ling-3.0-flash", "更快、更省")], [new("Ming-3.0-audio-flash")], [new("Ming-3.0-tts-0.5B")], [],
         Clones: true, Spacing: 0.6);
 
+    public static readonly AIProvider GoogleGemini = new("gemini", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai/", "https://aistudio.google.com/apikey",
+        [new("gemini-3.1-flash-lite", "更快"), new("gemini-2.5-flash", "更准")],
+        [new("gemini-4-live-translate", "Live API · 实时翻译"), new("gemini-transcribe-live-1", "Live API · 实时转写"), new("gemini-3.1-flash-lite", "REST · 稳定兜底")],
+        [new("gemini-3.8-flash-lite-tts", "更省"), new("gemini-3.8-flash-tts", "效果和价格最均衡")], Gemini);
+
     public static readonly AIProvider OpenRouter = new("openrouter", "OpenRouter", "https://openrouter.ai/api/v1/", "https://openrouter.ai/settings/keys",
         [new("inclusionai/ling-3.1-flash", "和 Ling 同款"), new("qwen/qwen3.8-flash", "中文好")],
         [new("qwen/qwen3.8-omni-flash", "没人说话时不乱写"), new("google/gemini-3.1-flash-lite", "最快，偶尔把杂音写成字")],
@@ -30,7 +35,11 @@ public sealed record AIProvider(string Id, string Name, string? Base, string? Si
 
     public static readonly AIProvider Custom = new("custom", "其他（兼容 OpenAI）", null, null, [], [], [], []);
 
-    public static readonly AIProvider[] All = [Ling, OpenRouter, ZenMux, Custom];
+    public static readonly AIProvider[] All = [Ling, GoogleGemini, OpenRouter, ZenMux, Custom];
+
+    public const string GeminiNativeBase = "https://generativelanguage.googleapis.com/v1beta/";
+    public const string GeminiLiveWs = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.BidiGenerateContent/BidiGenerateContent";
+    public const string GeminiRestHearFallback = "gemini-3.1-flash-lite";
 
     public static AIProvider Named(string? id) => All.FirstOrDefault(p => p.Id == id) ?? Ling;
 

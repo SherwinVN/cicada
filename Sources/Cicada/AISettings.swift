@@ -570,6 +570,7 @@ struct AISettingsView: View {
 
     private var keyPlaceholder: String {
         switch provider.id {
+        case .gemini: "AIza…"
         case .openrouter: "sk-or-…"
         case .custom: AIProvider.isNearby(baseDraft) ? L("本机和局域网服务可不填") : "sk-…"
         default: "sk-…"

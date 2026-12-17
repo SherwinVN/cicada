@@ -134,6 +134,7 @@ public sealed class AICheck
     public static (string Service, bool Management)? Owner(string key)
     {
         var k = key.Trim();
+        if (k.StartsWith("AIza")) return ("gemini", false);
         if (k.StartsWith("sk-or-")) return ("openrouter", false);
         if (k.StartsWith("sk-payg")) return ("zenmux", false);
         if (k.StartsWith("sk-mgmt")) return ("zenmux", true);
