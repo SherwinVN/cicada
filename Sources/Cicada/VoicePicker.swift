@@ -294,6 +294,7 @@ struct VoiceCloneSheet: View {
                 Text("录制你的声音").font(.system(size: 18, weight: .bold))
                 Text("请用平时开会的自然语气朗读以下段落，约 15 秒，在安静环境下录制效果最佳。")
                     .font(.system(size: 13)).foregroundStyle(Palette.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Text(VoiceReference.passage(for: ownLocale))
                 .font(.system(size: 16)).lineSpacing(7)
