@@ -55,14 +55,44 @@ for A in $ARCHS; do
   MOUNT=build/dmg/mount
   rm -rf "$STAGE" "$MOUNT" build/dmg/rw.dmg
   mkdir -p "$STAGE/.background" "$MOUNT"
-  cp -R "$APP" "$STAGE/"
+  cp -R "$APP" "$STAGE/Sổ Họp AI.app"
   ln -s /Applications "$STAGE/Applications"
   cp build/dmg/background.tiff "$STAGE/.background/background.tiff"
-  [[ -f Resources/dmg/DS_Store ]] && cp Resources/dmg/DS_Store "$STAGE/.DS_Store"
   cp "$APP/Contents/Resources/AppIcon.icns" "$STAGE/.VolumeIcon.icns"
   hdiutil create -quiet -srcfolder "$STAGE" -volname "Sổ Họp AI" -fs HFS+ -format UDRW -ov build/dmg/rw.dmg
   hdiutil attach -quiet -readwrite -noverify -noautoopen -nobrowse -mountpoint "$MOUNT" build/dmg/rw.dmg
   SetFile -a C "$MOUNT" 2>/dev/null || true
+  if [[ -z "${CI:-}" ]]; then
+    MOUNT_ABS="$(cd "$MOUNT" && pwd)"
+    osascript - "$MOUNT_ABS" <<'OSA' >/dev/null 2>&1 || true
+on run argv
+  tell application "Finder"
+    set d to (POSIX file (item 1 of argv) as alias)
+    open d
+    set w to container window of d
+    set current view of w to icon view
+    set toolbar visible of w to false
+    set statusbar visible of w to false
+    set bounds of w to {200, 120, 840, 640}
+    set opts to icon view options of w
+    set arrangement of opts to not arranged
+    set icon size of opts to 108
+    set background picture of opts to file ".background:background.tiff" of d
+    set position of item "Sổ Họp AI.app" of d to {170, 175}
+    set position of item "Applications" of d to {470, 175}
+    close w
+    open d
+    update d without registering applications
+    delay 1
+    close w
+  end tell
+end run
+OSA
+    [[ -f "$MOUNT/.DS_Store" ]] && cp "$MOUNT/.DS_Store" Resources/dmg/DS_Store
+  elif [[ -f Resources/dmg/DS_Store ]]; then
+    cp Resources/dmg/DS_Store "$MOUNT/.DS_Store"
+  fi
+  sync
   hdiutil detach -quiet "$MOUNT"
   hdiutil convert -quiet build/dmg/rw.dmg -format UDZO -imagekey zlib-level=9 -ov -o "build/$NAME.dmg"
   if [[ -n "${SIGN_IDENTITY:-}" ]]; then
