@@ -125,7 +125,7 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ${{ inputs.app_id }}
           releaseFiles: android/build/release-assets/SoHopAI-${{ needs.version.outputs.version }}-play.aab
-          track: ${{ inputs.track }}
+          tracks: ${{ inputs.track }}
           status: ${{ inputs.release_status }}
 
       - name: Build signed APK for direct install
