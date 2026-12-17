@@ -42,7 +42,7 @@ struct AIProvider: Identifiable, Equatable {
         textModels: [Model(id: "gemini-3.1-flash-lite", note: L("更快")), Model(id: "gemini-2.5-flash", note: L("更准"))],
         voiceModels: [Model(id: "gemini-3.8-flash-lite-tts", note: L("更省")),
                       Model(id: "gemini-3.8-flash-tts", note: L("效果和价格最均衡"))],
-        voices: gemini, clones: false, hearsAudio: true, spacing: 0.1)
+        voices: gemini, clones: false, hearsAudio: true, spacing: 4.2)
 
     static let openrouter = AIProvider(
         id: .openrouter, name: "OpenRouter", base: URL(string: "https://openrouter.ai/api/v1/"),

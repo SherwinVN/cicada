@@ -49,7 +49,7 @@ object Providers {
                             Model("gemini-transcribe-live-1", "Live API · 实时转写"),
                             Model("gemini-3.1-flash-lite", "REST · 稳定兜底")),
         voiceModels = listOf(Model("gemini-3.8-flash-lite-tts", "更省"), Model("gemini-3.8-flash-tts", "效果和价格最均衡")),
-        voices = GEMINI_VOICES)
+        voices = GEMINI_VOICES, spacing = 4.2)
 
     val CUSTOM = Provider("custom", "其他（兼容 OpenAI）", null, null)
 

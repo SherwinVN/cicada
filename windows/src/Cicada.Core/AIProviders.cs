@@ -21,7 +21,7 @@ public sealed record AIProvider(string Id, string Name, string? Base, string? Si
     public static readonly AIProvider GoogleGemini = new("gemini", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai/", "https://aistudio.google.com/apikey",
         [new("gemini-3.1-flash-lite", "更快"), new("gemini-2.5-flash", "更准")],
         [new("gemini-4-live-translate", "Live API · 实时翻译"), new("gemini-transcribe-live-1", "Live API · 实时转写"), new("gemini-3.1-flash-lite", "REST · 稳定兜底")],
-        [new("gemini-3.8-flash-lite-tts", "更省"), new("gemini-3.8-flash-tts", "效果和价格最均衡")], Gemini);
+        [new("gemini-3.8-flash-lite-tts", "更省"), new("gemini-3.8-flash-tts", "效果和价格最均衡")], Gemini, Spacing: 4.2);
 
     public static readonly AIProvider OpenRouter = new("openrouter", "OpenRouter", "https://openrouter.ai/api/v1/", "https://openrouter.ai/settings/keys",
         [new("inclusionai/ling-3.1-flash", "和 Ling 同款"), new("qwen/qwen3.8-flash", "中文好")],
