@@ -20,7 +20,7 @@ class AppSettings(
     var view: String = "notes",
     var showInCapture: Boolean = false,
     var onboarded: Boolean = false,
-    var uiLanguage: String = "system",
+    var uiLanguage: String = "vi",
     var source: String = "playback",
     var overlay: Boolean = true,
     var silenceEnd: String = "prompt",

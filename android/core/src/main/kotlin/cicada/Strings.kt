@@ -10,12 +10,12 @@ object Strings {
     @Volatile var language = "zh-Hans"; private set
 
     val locale: Locale get() = when (language) {
-        "en" -> Locale.ENGLISH; "ja" -> Locale.JAPANESE; "ko" -> Locale.KOREAN; else -> Locale.SIMPLIFIED_CHINESE
+        "en" -> Locale.ENGLISH; "ja" -> Locale.JAPANESE; "ko" -> Locale.KOREAN; "vi" -> Locale.forLanguageTag("vi"); else -> Locale.SIMPLIFIED_CHINESE
     }
 
     fun load(ui: String, read: (String) -> String?) {
         val head = ui.split('-', '_')[0]
-        language = if (head == "en" || head == "ja" || head == "ko") head else "zh-Hans"
+        language = if (head == "en" || head == "ja" || head == "ko" || head == "vi") head else "zh-Hans"
         val t = HashMap<String, String>()
         for (name in listOf("Localizable.strings", "Android.strings")) {
             read("$language.lproj/$name")?.let { t.putAll(parse(it)) }
