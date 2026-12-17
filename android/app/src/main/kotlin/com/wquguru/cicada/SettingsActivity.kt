@@ -116,9 +116,32 @@ class SettingsActivity : Activity() {
             ui.listRow(L("导入录音或视频"), L("转成一场会议记录")) { startActivity(Intent(this, ImportActivity::class.java)) },
             ui.listRow(L("重看新手引导")) { startActivity(Intent(this, OnboardingActivity::class.java)) }) +
             (if (android.os.Build.VERSION.SDK_INT >= 33) listOf(ui.listRow(L("添加到快捷设置"), L("下拉通知栏，一键开始或结束听")) { addTile() }) else emptyList()) +
-            listOf(updateRow())))
+            (if (BuildConfig.PLAY_STORE) emptyList() else listOf(updateRow())) +
+            listOf(ui.listRow(L("开源许可")) { showLicenses() })))
         val version = packageManager.getPackageInfo(packageName, 0).versionName
         page.addView(ui.helper("${L("知了")} $version · Android").apply { gravity = Gravity.CENTER; setPadding(0, ui.dp(20), 0, 0) })
+    }
+
+    private fun showLicenses() {
+        val notice = """
+            Sổ Họp AI
+            Nhà phát triển: Lê Văn Trung (SherwinVN)
+            Hỗ trợ: levantrungeale28595@gmail.com · 0353814306
+
+            Based on Cicada (Apache License 2.0)
+            Copyright (c) Cicada contributors.
+            Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+
+            Speaker Embedding Model:
+            WeSpeaker ResNet34-LM trained on VoxCeleb
+            Licensed under Creative Commons Attribution 4.0 (CC BY 4.0).
+            https://github.com/wenet-e2e/wespeaker
+        """.trimIndent()
+        android.app.AlertDialog.Builder(this)
+            .setTitle(L("开源许可"))
+            .setMessage(notice)
+            .setPositiveButton(L("好"), null)
+            .show()
     }
 
     @Deprecated("Deprecated in Java")

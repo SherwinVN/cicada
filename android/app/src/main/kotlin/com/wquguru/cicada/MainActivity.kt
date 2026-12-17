@@ -60,7 +60,7 @@ class MainActivity : Activity() {
         unobserve = cicada.observe(::render)
         shownTop = null; shownRecent = null
         render()
-        cicada.updates.checkIfDue(UpdateChecker.STALE)
+        if (!BuildConfig.PLAY_STORE) cicada.updates.checkIfDue(UpdateChecker.STALE)
         cicada.main.postDelayed(tick, 1000)
         startFromTile?.let { kind -> startFromTile = null; AiCheckViews.start(this, kind) }
     }

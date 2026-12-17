@@ -140,7 +140,7 @@ class CicadaApp : Application() {
         Log.d("app: launch ${if (BuildConfig.DEBUG) "dev" else "release"} sdk=${Build.VERSION.SDK_INT}")
         if (ling.hasKey) background.execute { ling.check() }
         updates = AppUpdates(this)
-        updates.start()
+        if (!BuildConfig.PLAY_STORE) updates.start()
     }
 
     fun loadStrings() {

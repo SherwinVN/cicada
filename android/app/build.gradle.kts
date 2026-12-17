@@ -4,17 +4,20 @@ val appVersion = rootProject.file("../VERSION").readText().trim()
 val appVersionCode = appVersion.split(".").map { it.toInt() }.let { (a, b, c) -> a * 10000 + b * 100 + c }
 
 val releaseKeystore = System.getenv("CICADA_KEYSTORE")?.let { file(it) }?.takeIf { it.isFile }
+val isPlayStore = System.getenv("PLAY_STORE") == "1"
+val customAppId = System.getenv("APP_ID")?.takeIf { it.isNotBlank() }
 
 android {
     namespace = "com.wquguru.cicada"
     compileSdk = 36
     ndkVersion = "29.0.14206865"
     defaultConfig {
-        applicationId = "com.wquguru.cicada"
+        applicationId = customAppId ?: if (isPlayStore) "com.sherwinvn.sohopai" else "com.wquguru.cicada"
         minSdk = 29
         targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersion
+        buildConfigField("boolean", "PLAY_STORE", isPlayStore.toString())
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
     externalNativeBuild { ndkBuild { path = file("src/main/jni/Android.mk") } }
