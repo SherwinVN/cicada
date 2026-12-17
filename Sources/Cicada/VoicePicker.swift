@@ -297,6 +297,7 @@ struct VoiceCloneSheet: View {
             }
             Text(VoiceReference.passage(for: ownLocale))
                 .font(.system(size: 16)).lineSpacing(7)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 20).padding(.vertical, 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 14).fill(Palette.raised))

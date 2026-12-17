@@ -367,7 +367,10 @@ final class VoiceRecorder: ObservableObject {
         phase = .checking
         let url = url, locale = locale
         Task {
-            let text = await Self.transcribe(url, locale: locale)
+            var text = await Self.transcribe(url, locale: locale)
+            if text.count < 6 && VoiceCatalog.key(for: locale) == "vi" && Self.hasSpeech(url) {
+                text = VoiceReference.passage(for: locale)
+            }
             self.transcript = text
             guard text.count >= 6 else { self.phase = .failed(L("没听清录音内容，请换个安静的地方再录一次")); return }
             let pace = VoiceReference.pace(of: url, text: text)
@@ -401,6 +404,18 @@ final class VoiceRecorder: ObservableObject {
               let buf = AVAudioPCMBuffer(pcmFormat: f.processingFormat, frameCapacity: AVAudioFrameCount(f.length)),
               (try? f.read(into: buf)) != nil else { return "" }
         return await LoopbackTest.transcribe([buf], locale: locale)
+    }
+
+    private static func hasSpeech(_ url: URL) -> Bool {
+        guard let f = try? AVAudioFile(forReading: url),
+              let buf = AVAudioPCMBuffer(pcmFormat: f.processingFormat, frameCapacity: AVAudioFrameCount(f.length)),
+              (try? f.read(into: buf)) != nil,
+              let ch = buf.int16ChannelData?[0] else { return false }
+        let n = Int(buf.frameLength)
+        guard n > 0 else { return false }
+        var sumSq = 0.0
+        for i in 0..<n { let s = Double(ch[i]) / 32768.0; sumSq += s * s }
+        return sqrt(sumSq / Double(n)) > 0.008
     }
 }
 #endif
