@@ -60,7 +60,7 @@ for A in $ARCHS; do
   cp build/dmg/background.tiff "$STAGE/.background/background.tiff"
   [[ -f Resources/dmg/DS_Store ]] && cp Resources/dmg/DS_Store "$STAGE/.DS_Store"
   cp "$APP/Contents/Resources/AppIcon.icns" "$STAGE/.VolumeIcon.icns"
-  hdiutil create -quiet -srcfolder "$STAGE" -volname "Cicada" -fs HFS+ -format UDRW -ov build/dmg/rw.dmg
+  hdiutil create -quiet -srcfolder "$STAGE" -volname "Sổ Họp AI" -fs HFS+ -format UDRW -ov build/dmg/rw.dmg
   hdiutil attach -quiet -readwrite -noverify -noautoopen -nobrowse -mountpoint "$MOUNT" build/dmg/rw.dmg
   SetFile -a C "$MOUNT" 2>/dev/null || true
   hdiutil detach -quiet "$MOUNT"

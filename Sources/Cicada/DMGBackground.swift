@@ -31,8 +31,8 @@ enum DMGBackground {
         ctx.setFillColor(CGColor(srgbRed: 0.965, green: 0.969, blue: 0.976, alpha: 1))
         ctx.fill(CGRect(origin: .zero, size: size))
 
-        text("把知了拖进应用程序", size: 22, weight: .semibold, color: ink, centerX: size.width / 2, top: 28)
-        text("然后在应用程序或启动台里打开它", size: 13, weight: .regular, color: secondary, centerX: size.width / 2, top: 62)
+        text("Kéo Sổ Họp AI vào Applications", size: 22, weight: .semibold, color: ink, centerX: size.width / 2, top: 28)
+        text("Sau đó mở từ Applications hoặc Launchpad", size: 13, weight: .regular, color: secondary, centerX: size.width / 2, top: 62)
 
         ctx.setStrokeColor(orange.cgColor)
         ctx.setLineWidth(3)
@@ -54,14 +54,14 @@ enum DMGBackground {
     }
 
     private static func openSteps(_ ctx: CGContext) {
-        text("打开后，跟着引导走三步", size: 15, weight: .semibold, color: ink, centerX: size.width / 2, top: 300)
-        text("已通过 Apple 公证，双击就能打开", size: 12, weight: .regular,
+        text("Sau khi mở, làm theo 3 bước hướng dẫn", size: 15, weight: .semibold, color: ink, centerX: size.width / 2, top: 300)
+        text("Phụ đề song ngữ trực tiếp · Phiên dịch · Ghi chú cuộc họp AI", size: 12, weight: .regular,
              color: secondary, centerX: size.width / 2, top: 324)
 
         let steps: [(title: String, hint: String)] = [
-            ("允许听系统声音", "只听电脑在放的声音"),
-            ("试听示例会议", "看字幕和纪要怎么出来"),
-            ("接上 AI", "可以先跳过，以后再接"),
+            ("Nghe âm thanh", "Chỉ nghe tiếng trên máy"),
+            ("Nghe bản mẫu", "Xem phụ đề và ghi chú"),
+            ("Kết nối AI", "Có thể bỏ qua, cài sau"),
         ]
         let w: CGFloat = 188, gap: CGFloat = 14
         var x = (size.width - w * 3 - gap * 2) / 2
