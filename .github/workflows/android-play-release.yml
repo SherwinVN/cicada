@@ -119,7 +119,7 @@ jobs:
           packageName: ${{ inputs.app_id }}
           releaseFiles: android/build/release-assets/SoHopAI-${{ needs.version.outputs.version }}-play.aab
           track: ${{ inputs.track }}
-          status: completed
+          status: draft
 
       - name: Build signed APK for direct install
         if: inputs.create_github_release
