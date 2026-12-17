@@ -20,6 +20,13 @@ on:
           - alpha
           - beta
           - production
+      release_status:
+        description: "Google Play release status"
+        type: choice
+        default: completed
+        options:
+          - completed
+          - draft
       build_macos:
         description: "Also build macOS (.dmg + .zip)"
         type: boolean
@@ -119,7 +126,7 @@ jobs:
           packageName: ${{ inputs.app_id }}
           releaseFiles: android/build/release-assets/SoHopAI-${{ needs.version.outputs.version }}-play.aab
           track: ${{ inputs.track }}
-          status: draft
+          status: ${{ inputs.release_status }}
 
       - name: Build signed APK for direct install
         if: inputs.create_github_release
