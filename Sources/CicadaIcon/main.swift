@@ -1,11 +1,15 @@
 import AppKit
 
-let orange = NSColor(srgbRed: 0.91, green: 0.33, blue: 0.17, alpha: 1)
+let brandBlue = NSColor(srgbRed: 0.114, green: 0.306, blue: 0.847, alpha: 1)
 let ink = NSColor(srgbRed: 0.082, green: 0.09, blue: 0.11, alpha: 1)
 
 enum CicadaLogo {
-    static let orange = rgb(0xE8552B)
-    static let ink = rgb(0x15171C)
+    static let orange = rgb(0xF97316)
+    static let blue = rgb(0x2563EB)
+    static let lightBlue = rgb(0x60A5FA)
+    static let spine = rgb(0xDBEAFE)
+    static let ink = rgb(0x1E293B)
+    static let muted = rgb(0x94A3B8)
     static let white = CGColor(gray: 1, alpha: 1)
 
     static func rgb(_ hex: UInt32, _ alpha: CGFloat = 1) -> CGColor {
@@ -16,61 +20,53 @@ enum CicadaLogo {
         CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: stops.map { rgb($0.0, $0.1) } as CFArray,
                    locations: locations)!
     }
-    static func circle(_ c: CGContext, _ x: CGFloat, _ y: CGFloat, _ r: CGFloat) {
-        c.addEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
-    }
-    static func wings(_ c: CGContext) {
-        c.move(to: CGPoint(x: 21, y: 42)); c.addQuadCurve(to: CGPoint(x: 44, y: 27), control: CGPoint(x: 26, y: 17))
-        c.move(to: CGPoint(x: 78, y: 39)); c.addQuadCurve(to: CGPoint(x: 55, y: 25), control: CGPoint(x: 73, y: 14))
-    }
-    static let eyes: [(CGFloat, CGFloat)] = [(36, 51), (63, 49)]
-    static func tilt(_ c: CGContext) {
-        c.translateBy(x: 50, y: 70); c.rotate(by: -5 * .pi / 180); c.translateBy(x: -50, y: -70)
+    static func sparkle(_ c: CGContext, cx: CGFloat, cy: CGFloat, r: CGFloat) {
+        c.move(to: CGPoint(x: cx, y: cy - r))
+        c.addQuadCurve(to: CGPoint(x: cx + r, y: cy), control: CGPoint(x: cx + r * 0.22, y: cy - r * 0.22))
+        c.addQuadCurve(to: CGPoint(x: cx, y: cy + r), control: CGPoint(x: cx + r * 0.22, y: cy + r * 0.22))
+        c.addQuadCurve(to: CGPoint(x: cx - r, y: cy), control: CGPoint(x: cx - r * 0.22, y: cy + r * 0.22))
+        c.addQuadCurve(to: CGPoint(x: cx, y: cy - r), control: CGPoint(x: cx - r * 0.22, y: cy - r * 0.22))
+        c.closePath()
     }
 
     static func drawIcon(_ c: CGContext, unit: CGFloat) {
         c.saveGState()
         c.addPath(CGPath(roundedRect: CGRect(x: 0, y: 0, width: 100, height: 100), cornerWidth: 23, cornerHeight: 23, transform: nil))
         c.clip()
-        c.drawLinearGradient(gradient([(0xF57447, 1), (0xDC461C, 1)], at: [0, 1]),
-                             start: .zero, end: CGPoint(x: 100, y: 100), options: [])
-        c.drawLinearGradient(gradient([(0xFFFFFF, 0.2), (0xFFFFFF, 0)], at: [0, 1]),
-                             start: .zero, end: CGPoint(x: 0, y: 50), options: [])
-        c.setLineCap(.round)
-        c.setStrokeColor(white); c.setLineWidth(5.5); wings(c); c.strokePath()
+        c.drawLinearGradient(gradient([(0x2563EB, 1), (0x1D4ED8, 1), (0x1E1B4B, 1)], at: [0, 0.5, 1]),
+                             start: CGPoint(x: 10, y: 10), end: CGPoint(x: 92, y: 92), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+        c.drawLinearGradient(gradient([(0xFFFFFF, 0.16), (0xFFFFFF, 0)], at: [0, 1]),
+                             start: .zero, end: CGPoint(x: 0, y: 54), options: [])
 
-        let eyeShade = gradient([(0x3A3E48, 1), (0x0E0F12, 1)], at: [0, 1])
-        for (x, y) in eyes {
-            c.saveGState(); circle(c, x, y, 12.5); c.clip()
-            let centre = CGPoint(x: x - 3.75, y: y - 6.25)
-            c.drawRadialGradient(eyeShade, startCenter: centre, startRadius: 0, endCenter: centre, endRadius: 22.5,
-                                 options: [.drawsAfterEndLocation])
-            c.restoreGState()
-            c.setStrokeColor(white); c.setLineWidth(5); circle(c, x, y, 12.5); c.strokePath()
-            c.setFillColor(white); circle(c, x, y, 8.4); c.fillPath()
-            c.setFillColor(ink); circle(c, x + 2, y + 2.2, 4.7); c.fillPath()
-            c.setFillColor(white); circle(c, x + 3.5, y + 0.6, 1.5); c.fillPath()
+        let nb = CGPath(roundedRect: CGRect(x: 14, y: 14, width: 70, height: 72), cornerWidth: 11, cornerHeight: 11, transform: nil)
+        c.saveGState()
+        c.setShadow(offset: CGSize(width: 0, height: 2 * unit), blur: 5 * unit, color: rgb(0x0F172A, 0.35))
+        c.setFillColor(white); c.addPath(nb); c.fillPath()
+        c.restoreGState()
+
+        c.saveGState()
+        c.addPath(nb); c.clip()
+        c.drawLinearGradient(gradient([(0xFFFFFF, 1), (0xF1F5F9, 1)], at: [0, 1]),
+                             start: CGPoint(x: 14, y: 14), end: CGPoint(x: 84, y: 86), options: [])
+        c.setFillColor(spine)
+        c.fill(CGRect(x: 14, y: 14, width: 14, height: 72))
+        c.restoreGState()
+
+        c.setLineCap(.round)
+        c.setLineWidth(5.5)
+        for (bx, y1, y2, col) in [(39.0, 35.0, 49.0, blue), (49.0, 29.0, 55.0, orange),
+                                  (59.0, 36.0, 48.0, blue), (69.0, 39.0, 45.0, lightBlue)] {
+            c.setStrokeColor(col)
+            c.move(to: CGPoint(x: bx, y: y1)); c.addLine(to: CGPoint(x: bx, y: y2)); c.strokePath()
         }
 
-        c.saveGState()
-        tilt(c)
-        let card = CGPath(roundedRect: CGRect(x: 9, y: 60, width: 104, height: 56), cornerWidth: 12, cornerHeight: 12, transform: nil)
-        c.saveGState()
-        c.setShadow(offset: CGSize(width: 0, height: unit), blur: 4 * unit, color: rgb(0x7A1E05, 0.3))
-        c.setFillColor(white); c.addPath(card); c.fillPath()
-        c.restoreGState()
-        c.saveGState(); c.addPath(card); c.clip()
-        c.drawLinearGradient(gradient([(0xFFFFFF, 1), (0xF1EEEC, 1)], at: [0, 1]),
-                             start: CGPoint(x: 0, y: 60), end: CGPoint(x: 0, y: 116), options: [])
-        c.restoreGState()
-        c.saveGState(); c.addPath(card); c.setLineWidth(2); c.replacePathWithStrokedPath(); c.clip()
-        c.drawLinearGradient(gradient([(0xFFC9B4, 1), (0xFFFFFF, 1), (0xFFE3A8, 1)], at: [0, 0.5, 1]),
-                             start: CGPoint(x: 9, y: 0), end: CGPoint(x: 113, y: 0), options: [])
-        c.restoreGState()
-        c.setLineWidth(5.4)
-        c.setStrokeColor(ink); c.move(to: CGPoint(x: 22, y: 75)); c.addLine(to: CGPoint(x: 72, y: 75)); c.strokePath()
-        c.setStrokeColor(orange); c.move(to: CGPoint(x: 22, y: 86)); c.addLine(to: CGPoint(x: 49, y: 86)); c.strokePath()
-        c.restoreGState()
+        c.setLineWidth(5.2)
+        c.setStrokeColor(ink); c.move(to: CGPoint(x: 39, y: 65)); c.addLine(to: CGPoint(x: 70, y: 65)); c.strokePath()
+        c.setStrokeColor(muted); c.move(to: CGPoint(x: 39, y: 75)); c.addLine(to: CGPoint(x: 58, y: 75)); c.strokePath()
+
+        c.setFillColor(orange)
+        sparkle(c, cx: 81, cy: 18, r: 10.5)
+        c.fillPath()
         c.restoreGState()
     }
 }
@@ -92,7 +88,7 @@ func render(_ px: Int, dev: Bool, ios: Bool = false) -> Data {
         shadow.shadowColor = NSColor.black.withAlphaComponent(0.25)
         shadow.set()
     }
-    orange.setFill()
+    brandBlue.setFill()
     squircle.fill()
     NSShadow().set()
 

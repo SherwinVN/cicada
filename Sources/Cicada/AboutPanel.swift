@@ -28,7 +28,8 @@ enum AboutPanel {
         var note = plain
         note[.foregroundColor] = NSColor.secondaryLabelColor
         note[.font] = NSFont.systemFont(ofSize: 10)
-        text.append(NSAttributedString(string: "\n" + L("声纹模型：WeSpeaker ResNet34-LM（VoxCeleb），CC BY 4.0"), attributes: note))
+        text.append(NSAttributedString(string: "\nNhà phát triển: Lê Văn Trung (SherwinVN) · levantrungeale28595@gmail.com · 0353814306", attributes: note))
+        text.append(NSAttributedString(string: "\nBased on Cicada (Apache 2.0) · " + L("声纹模型：WeSpeaker ResNet34-LM（VoxCeleb），CC BY 4.0"), attributes: note))
         if let dev = DevBuild.label {
             var secondary = plain
             secondary[.foregroundColor] = NSColor.secondaryLabelColor

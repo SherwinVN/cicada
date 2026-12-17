@@ -1,0 +1,11 @@
+CFBundleName = "Sổ Họp AI";
+CFBundleDisplayName = "Sổ Họp AI";
+NSAudioCaptureUsageDescription = "Sổ Họp AI đọc âm thanh đang phát trên máy Mac để tạo phụ đề và ghi chú trực tiếp.";
+NSMicrophoneUsageDescription = "Khi bạn giữ phím nói, Sổ Họp AI dùng micro để dịch lời bạn sang ngôn ngữ của đối phương. Khi nghe cuộc họp trực tiếp, micro dùng để nghe mọi người trong phòng.";
+NSSpeechRecognitionUsageDescription = "Sổ Họp AI sử dụng nhận dạng giọng nói để chuyển âm thanh thành văn bản.";
+NSLocalNetworkUsageDescription = "Chỉ dùng để kết nối máy chủ AI bạn tự cấu hình trong mạng cục bộ. Ứng dụng không quét hay kết nối thiết bị khác.";
+NSDocumentsFolderUsageDescription = "Để lưu ghi chú và bản chép lời cuộc họp vào thư mục bạn chọn.";
+NSDesktopFolderUsageDescription = "Để lưu ghi chú và bản chép lời cuộc họp vào thư mục bạn chọn.";
+NSDownloadsFolderUsageDescription = "Để lưu ghi chú và bản chép lời cuộc họp vào thư mục bạn chọn.";
+NSRemovableVolumesUsageDescription = "Để lưu ghi chú và bản chép lời cuộc họp vào thư mục bạn chọn.";
+NSNetworkVolumesUsageDescription = "Để lưu ghi chú và bản chép lời cuộc họp vào thư mục bạn chọn.";

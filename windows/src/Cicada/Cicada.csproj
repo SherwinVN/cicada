@@ -17,7 +17,8 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <!-- Self-contained WPF is ~200 MB; compressed ~half. Starts a little slower the first time. -->
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
-    <Product>Cicada</Product>
+    <Product>Sổ Họp AI</Product>
+    <Company>SherwinVN</Company>
     <Company>wquguru</Company>
   </PropertyGroup>
   <ItemGroup>

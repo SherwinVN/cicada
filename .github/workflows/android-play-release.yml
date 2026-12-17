@@ -24,6 +24,10 @@ on:
         description: "Also build macOS (.dmg + .zip)"
         type: boolean
         default: false
+      build_windows:
+        description: "Also build Windows (win-x64 + win-arm64 .zip)"
+        type: boolean
+        default: false
       create_github_release:
         description: "Publish GitHub Release with all built files"
         type: boolean
@@ -158,11 +162,40 @@ jobs:
             build/Cicada-*.dmg
             build/Cicada-*.zip
 
-  # Future platforms (windows, ios) can be added as parallel jobs here
-  # uploading artifacts named release-windows / release-ios.
+  windows:
+    needs: version
+    if: inputs.build_windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Run unit tests
+        run: |
+          dotnet build windows/tests/Cicada.Tests -o windows/build/tests
+          windows/build/tests/Cicada.Tests.exe
+      - name: Build and zip Windows apps (x64 + ARM64)
+        shell: bash
+        run: |
+          mkdir -p windows/build/release-assets
+          ver="${{ needs.version.outputs.version }}"
+          for rid in win-x64 win-arm64; do
+            dotnet publish windows/src/Cicada -c Release -r "$rid" -o "windows/build/SoHopAI-$rid"
+            powershell -NoProfile -Command "Compress-Archive -Path 'windows/build/SoHopAI-$rid/*' -DestinationPath 'windows/build/release-assets/SoHopAI-${ver}-${rid}.zip' -Force"
+          done
+      - name: Upload Windows release artifacts
+        if: inputs.create_github_release
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: windows/build/release-assets/*.zip
+
+  # Future platforms (ios, linux) can be added as parallel jobs here
+  # uploading artifacts named release-ios / release-linux.
 
   publish-release:
-    needs: [version, android, macos]
+    needs: [version, android, macos, windows]
     if: always() && inputs.create_github_release && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
     runs-on: ubuntu-latest
     steps:
