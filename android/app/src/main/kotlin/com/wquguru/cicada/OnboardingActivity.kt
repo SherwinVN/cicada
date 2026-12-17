@@ -69,7 +69,7 @@ class OnboardingActivity : Activity() {
     }
     override fun onPause() { super.onPause(); unobserve?.invoke(); unobserve = null; cicada.main.removeCallbacks(tick) }
 
-    private val stepBack = android.window.OnBackInvokedCallback { step--; shown = null; render() }
+    private var stepBack: Any? = null
     private var stepBackOn = false
 
     private fun syncBack() {
@@ -77,8 +77,19 @@ class OnboardingActivity : Activity() {
         val want = step > 0
         if (want == stepBackOn) return
         stepBackOn = want
-        if (want) onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, stepBack)
-        else onBackInvokedDispatcher.unregisterOnBackInvokedCallback(stepBack)
+        if (want) stepBack = Api33Back.register(this) { step--; shown = null; render() }
+        else { Api33Back.unregister(this, stepBack); stepBack = null }
+    }
+
+    private object Api33Back {
+        fun register(activity: Activity, onBack: () -> Unit): Any {
+            val cb = android.window.OnBackInvokedCallback { onBack() }
+            activity.onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb)
+            return cb
+        }
+        fun unregister(activity: Activity, cb: Any?) {
+            if (cb is android.window.OnBackInvokedCallback) activity.onBackInvokedDispatcher.unregisterOnBackInvokedCallback(cb)
+        }
     }
 
     @Deprecated("Deprecated in Java")
