@@ -122,12 +122,18 @@ final class NotesEngine: ObservableObject {
     func settling(_ id: String) -> Bool { generatingID == id || pendingFinals.contains(id) }
     private var pendingRewrite: String?
     private var lastAttempt = Date.distantPast
+    private var failures = 0
     private var freshGeneration = 0
     static let interval: TimeInterval = 45
     static let maxTopics = 8
     static let liveMaxTopics = 12
     static let topicSummaryLimit = 160
     static let editableTopics = 2
+    static let liveBatch = 60
+
+    static func retryAfter(_ failures: Int) -> TimeInterval { interval * Double(1 << min(max(failures - 1, 0), 3)) }
+
+    static func liveEnd(covered: Int, count: Int) -> Int { min(count, min(covered, count) + liveBatch) }
 
     init(ling: LingClient, store: SessionStore) {
         self.ling = ling
@@ -147,6 +153,7 @@ final class NotesEngine: ObservableObject {
         fresh = []
         state = ling.hasKey ? .idle : .noKey
         lastAttempt = Date()
+        failures = 0
         timer?.invalidate()
         let t = Timer(timeInterval: 5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
@@ -208,8 +215,9 @@ final class NotesEngine: ObservableObject {
         if state == .unreachable, ling.aiCheck.failure?.reason != .unreachable { state = .idle }
         guard let id = sessionID, !inFlight else { return }
         guard let s = store.session(id), s.lines.count > notes.covered else { return }
-        let due = notes.isEmpty ? (s.lines.count >= 3 || Date().timeIntervalSince(lastAttempt) > 20)
-                                : Date().timeIntervalSince(lastAttempt) >= Self.interval
+        let since = Date().timeIntervalSince(lastAttempt)
+        let due = failures > 0 ? since >= Self.retryAfter(failures)
+                : notes.isEmpty ? (s.lines.count >= 3 || since > 20) : since >= Self.interval
         if due { Task { await update(id, final: false) } }
     }
 
@@ -242,8 +250,9 @@ final class NotesEngine: ObservableObject {
             }
         }
 
-        let lines = Array(session.lines.prefix(upto ?? session.lines.count))
         let base = final || fresh ? MeetingNotes() : (id == shownID ? notes : session.notes ?? MeetingNotes())
+        let end = upto ?? (final || fresh ? session.lines.count : Self.liveEnd(covered: base.covered, count: session.lines.count))
+        let lines = Array(session.lines.prefix(end))
         let from = final ? 0 : min(base.covered, lines.count)
         let lang = language(id)
         let names = TranscriptExport.voices ? SpeakerLabels.names(session) : [:]
@@ -261,7 +270,8 @@ final class NotesEngine: ObservableObject {
                 debugLog("notes: \(final ? "final" : "live") reply not in \(lang) (attempt \(attempt)), dropped")
             }
             guard var next else {
-                debugLog("notes: no usable reply, kept the previous notes")
+                if !final { failures += 1 }
+                debugLog("notes: no usable reply, kept the previous notes, next try in \(Int(Self.retryAfter(failures))) s")
                 state = .failed
                 return
             }
@@ -277,6 +287,7 @@ final class NotesEngine: ObservableObject {
             if next.title == nil, !fresh { next.title = (id == shownID ? notes : session.notes)?.title }
             next.covered = lines.count
             next.updatedAt = Date()
+            if !final { failures = 0 }
             next.final = final
             if id == shownID {
                 markFresh(old: notes, new: next, final: final)
@@ -296,6 +307,7 @@ final class NotesEngine: ObservableObject {
             debugLog("notes: update can't reach the service")
             state = .unreachable
         } catch {
+            if !final { failures += 1 }
             debugLog("notes: update failed \(error)")
             state = .failed
         }

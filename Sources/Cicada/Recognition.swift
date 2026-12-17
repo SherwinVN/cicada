@@ -699,6 +699,7 @@ final class DeferredStream: RecognitionStream, @unchecked Sendable {
 protocol RecordHearing: AnyObject, Sendable {
     var sentences: AsyncThrowingStream<(runs: [Recognition.Run], through: Double), Error> { get }
     func append(_ buffer: AVAudioPCMBuffer)
+    func finalize(through seconds: Double) async throws
     func finish() async
     func cancel() async
 }
@@ -757,6 +758,10 @@ final class RecordTrack: RecordHearing, @unchecked Sendable {
 
     func append(_ buffer: AVAudioPCMBuffer) { input.yield(AnalyzerInput(buffer: buffer)) }
 
+    func finalize(through seconds: Double) async throws {
+        try await analyzer.finalize(through: CMTime(seconds: seconds, preferredTimescale: 1000))
+    }
+
     func finish() async {
         input.finish()
         do { try await analyzer.finalizeAndFinishThroughEndOfInput() } catch { debugLog("record track finish: \(error)") }
@@ -785,7 +790,10 @@ final class TeeStream: RecognitionStream, @unchecked Sendable {
         record.append(buffer)
     }
 
-    func finalize(through seconds: Double) async throws { try await live.finalize(through: seconds) }
+    func finalize(through seconds: Double) async throws {
+        try await live.finalize(through: seconds)
+        do { try await record.finalize(through: seconds) } catch { debugLog("record track finalize: \(error)") }
+    }
 
     func finish() async {
         async let a: Void = live.finish()

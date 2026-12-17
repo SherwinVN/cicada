@@ -11,6 +11,16 @@ import Testing
         (0..<n).map { TranscriptLine(id: "l\($0)", t: Double($0 * 10), speaker: "them", src: "line \($0)", dst: nil, srcLang: "zh-CN", dstLang: "en") }
     }
 
+    @Test func failedLiveUpdatesWaitLongerEachTime() {
+        #expect((1...5).map { NotesEngine.retryAfter($0) } == [45, 90, 180, 360, 360])
+    }
+
+    @Test func liveUpdateSendsAtMostOneBatchOfNewLines() {
+        #expect(NotesEngine.liveEnd(covered: 0, count: 720) == 60)
+        #expect(NotesEngine.liveEnd(covered: 700, count: 720) == 720)
+        #expect(NotesEngine.liveEnd(covered: 900, count: 720) == 720)
+    }
+
     @Test func termsKeepOnlyFormsTheRecognizerWrote() {
         var l = TranscriptLine(id: "a", t: 0, speaker: "them", src: "我们 twoty 平台", dst: nil, srcLang: "zh-CN", dstLang: "en")
         l.fixes = [LineFix(from: "平台", to: "platform")]
