@@ -5,11 +5,15 @@ import SwiftUI
 struct CicadaApp: App {
     @StateObject private var model = AppModel()
 
-    init() { ImportBackground.register() }
+    init() {
+        UserDefaults.standard.set(["vi"], forKey: "AppleLanguages")
+        ImportBackground.register()
+    }
 
     var body: some Scene {
         WindowGroup {
             RootView()
+                .environment(\.locale, Locale(identifier: "vi"))
                 .environmentObject(model)
                 .environmentObject(model.ling)
                 .environmentObject(model.notes)
