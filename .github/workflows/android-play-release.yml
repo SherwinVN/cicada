@@ -71,7 +71,7 @@ jobs:
 
       - name: Run unit tests
         run: |
-          gradle --console=plain -q :cli:installDist
+          gradle --console=plain --stacktrace :cli:installDist
           JAVA_OPTS="-Dcicada.resources=$PWD/../Resources -Dcicada.androidStrings=$PWD/app/src/main/strings" \
             cli/build/install/cicada-cli/bin/cicada-cli test
 
@@ -100,7 +100,7 @@ jobs:
           CICADA_KEYSTORE: ${{ runner.temp }}/release.jks
           CICADA_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          gradle --console=plain -q :app:bundleRelease
+          gradle --console=plain --stacktrace :app:bundleRelease
           mkdir -p build/release-assets
           cp app/build/outputs/bundle/release/app-release.aab "build/release-assets/SoHopAI-${{ needs.version.outputs.version }}-play.aab"
 
@@ -129,7 +129,7 @@ jobs:
           CICADA_KEYSTORE: ${{ runner.temp }}/release.jks
           CICADA_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          gradle --console=plain -q :app:assembleRelease
+          gradle --console=plain --stacktrace :app:assembleRelease
           cp app/build/outputs/apk/release/app-release.apk "build/release-assets/SoHopAI-${{ needs.version.outputs.version }}-Android.apk"
 
       - name: Upload Android release artifacts
