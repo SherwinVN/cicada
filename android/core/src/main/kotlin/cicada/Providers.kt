@@ -43,9 +43,24 @@ object Providers {
         voiceModels = listOf(Model("google/gemini-3.8-flash-tts", "效果和价格最均衡"), Model("google/gemini-3.8-flash-lite-tts", "更省")),
         voices = GEMINI_VOICES)
 
+    val GEMINI = Provider("gemini", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai/", "https://aistudio.google.com/apikey",
+        textModels = listOf(Model("gemini-3.1-flash-lite", "更快"), Model("gemini-2.5-flash", "更准")),
+        hearModels = listOf(Model("gemini-4-live-translate", "Live API · 实时翻译"),
+                            Model("gemini-transcribe-live-1", "Live API · 实时转写"),
+                            Model("gemini-3.1-flash-lite", "REST · 稳定兜底")),
+        voiceModels = listOf(Model("gemini-3.8-flash-lite-tts", "更省"), Model("gemini-3.8-flash-tts", "效果和价格最均衡")),
+        voices = GEMINI_VOICES)
+
     val CUSTOM = Provider("custom", "其他（兼容 OpenAI）", null, null)
 
-    val ALL = listOf(LING, OPENROUTER, ZENMUX, CUSTOM)
+    val ALL = listOf(LING, GEMINI, OPENROUTER, ZENMUX, CUSTOM)
+
+    const val GEMINI_NATIVE_BASE = "https://generativelanguage.googleapis.com/v1beta/"
+    const val GEMINI_LIVE_WS = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.BidiGenerateContent/BidiGenerateContent"
+    const val GEMINI_REST_HEAR_FALLBACK = "gemini-3.1-flash-lite"
+
+    fun isGeminiLive(config: AIConfig): Boolean =
+        config.provider.id == "gemini" && config.hearModel.contains("-live", ignoreCase = true)
 
     fun named(raw: String?): Provider = ALL.firstOrNull { it.id == raw } ?: LING
 

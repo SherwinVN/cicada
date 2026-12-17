@@ -344,9 +344,10 @@ class LingClient(
                     started = System.nanoTime()
                     if (c.hearModel.isEmpty()) throw LingException(LingException.Kind.Http, 404)
                     if (c.hearBase == null) return finishCheck(r.fail(AICheck.StepID.Hear, AICheck.Reason.BadAddress, reached = false), c)
+                    val hearProbe = if (Providers.isGeminiLive(c)) Providers.GEMINI_REST_HEAR_FALLBACK else c.hearModel
                     try {
                         chat("Transcribe the audio.", "Reply with what is said, or NONE.", Priority.Speak, maxTokens = 10, timeout = 20.0,
-                             model = c.hearModel, audio = silenceWav())
+                             model = hearProbe, audio = silenceWav())
                     } catch (e: LingException) {
                         if (e.kind != LingException.Kind.Hijacked && e.kind != LingException.Kind.Parse) throw e
                     }
@@ -365,7 +366,7 @@ class LingClient(
         } catch (e: Exception) {
             r = r.fail(AICheck.StepID.Reach, AICheck.Reason.Unreachable)
         }
-        if (r.failure == null && !c.isLing) {
+        if (r.failure == null && !c.isLing && c.provider.id != "gemini") {
             val listed = fetchCatalog()
             val hearOwn = hearListed
             if (listed != null) {
@@ -620,6 +621,10 @@ class LingClient(
         val voiceBase = c.voiceBase
         if (!c.hasVoices || voiceBase == null) throw LingException(LingException.Kind.NoKey)
         if (reference != null && !c.provider.clones) throw LingException(LingException.Kind.NoKey)
+        if (c.provider.id == "gemini") {
+            speakGemini(text, voice, c, k, timeout, onPcm)
+            return
+        }
         val body = linkedMapOf<String, Any?>("model" to c.voiceModel, "input" to text, "response_format" to "pcm")
         if (c.isLing) {
             body.putAll(mapOf("sample_rate" to TTS_RATE, "stream" to true, "stream_format" to "sse"))
@@ -685,6 +690,61 @@ class LingClient(
             }
             Log.d("ai ${c.provider.id}: speech ${"%.1f".format(bytes / (TTS_RATE * 2.0))} s in ${(System.nanoTime() - started) / 1_000_000} ms")
         }
+    }
+
+    private fun speakGemini(text: String, voice: String?, c: AIConfig, k: String, timeout: Double, onPcm: (ByteArray) -> Unit) {
+        val model = c.voiceModel ?: throw LingException(LingException.Kind.NoKey)
+        val ids = c.voices.map { it.id }
+        val voiceName = if (voice in ids) voice!! else ids.firstOrNull() ?: "Kore"
+        val body = mapOf(
+            "contents" to listOf(mapOf("parts" to listOf(mapOf("text" to text)))),
+            "generationConfig" to mapOf(
+                "responseModalities" to listOf("AUDIO"),
+                "speechConfig" to mapOf(
+                    "voiceConfig" to mapOf(
+                        "prebuiltVoiceConfig" to mapOf("voiceName" to voiceName)
+                    )
+                )
+            )
+        )
+        val url = "${Providers.GEMINI_NATIVE_BASE}models/$model:generateContent"
+        val hdrs = linkedMapOf("Content-Type" to "application/json", "User-Agent" to "Cicada-Android/0.1", "x-goog-api-key" to k)
+        acquire(Priority.Speak, c.provider.spacing, gate(Providers.GEMINI_NATIVE_BASE))
+        val started = System.nanoTime()
+        val res = try {
+            transport.send(url, "POST", Json.write(body, pretty = false), hdrs, (timeout * 1000).toInt())
+        } catch (_: SocketTimeoutException) {
+            throw LingException(LingException.Kind.Timeout)
+        } catch (_: java.io.IOException) {
+            throw LingException(LingException.Kind.Network)
+        }
+        when (res.status) {
+            200 -> {}
+            401, 403 -> { keyState = KeyState.Invalid; changed(); throw LingException(LingException.Kind.InvalidKey) }
+            429 -> throw LingException(LingException.Kind.RateLimited)
+            else -> { Log.d("ai gemini: speech HTTP ${res.status}"); throw LingException(LingException.Kind.Http, res.status) }
+        }
+        val pcm = parseGeminiAudio(res.body) ?: throw LingException(LingException.Kind.Parse)
+        onPcm(pcm)
+        Log.d("ai gemini: speech ${"%.1f".format(pcm.size / (TTS_RATE * 2.0))} s in ${(System.nanoTime() - started) / 1_000_000} ms")
+    }
+
+    internal fun parseGeminiAudio(body: String): ByteArray? {
+        val root = Json.parseObject(body) ?: return null
+        val candidates = root["candidates"] as? List<*> ?: return null
+        val first = candidates.firstOrNull() as? Map<*, *> ?: return null
+        val content = first["content"] as? Map<*, *> ?: return null
+        val parts = content["parts"] as? List<*> ?: return null
+        for (item in parts) {
+            val part = item as? Map<*, *> ?: continue
+            val inline = (part["inlineData"] ?: part["inline_data"]) as? Map<*, *> ?: continue
+            val data = inline["data"] as? String ?: continue
+            if (data.isNotEmpty()) {
+                val raw = Base64.getDecoder().decode(data)
+                return if (raw.size >= 44 && raw[0] == 'R'.code.toByte() && raw[1] == 'I'.code.toByte()) pcmFromWav(raw) else raw
+            }
+        }
+        return null
     }
 
     private fun headers(k: String): Map<String, String> {

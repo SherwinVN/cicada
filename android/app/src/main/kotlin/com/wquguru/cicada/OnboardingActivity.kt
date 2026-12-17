@@ -233,7 +233,7 @@ class OnboardingActivity : Activity() {
 
     private fun otherService() {
         val app = cicada
-        var chosen = app.settings.aiProvider.takeIf { it == "openrouter" || it == "zenmux" } ?: "zenmux"
+        var chosen = app.settings.aiProvider.takeIf { it == "gemini" || it == "openrouter" || it == "zenmux" } ?: "gemini"
         lateinit var dialog: android.app.Dialog
         val sheet = ui.stack(14)
         fun render() {
@@ -261,7 +261,8 @@ class OnboardingActivity : Activity() {
             check = check@{ text ->
                 other.removeAllViews()
                 if (AiServiceActivity.keyHint(ui, text, p.id, status, other) { status.text = L("正在检查…"); watch() }) return@check
-                if (!text.startsWith("sk-")) { problem(LF("剪贴板里没有 sk- 开头的 key，请先去 %@ 复制。", p.name)); return@check }
+                val okKey = if (p.id == "gemini") text.startsWith("AIza") || text.length >= 20 else text.startsWith("sk-")
+                if (!okKey) { problem(if (p.id == "gemini") L("要粘贴 AIza 开头的 Gemini key") else LF("剪贴板里没有 sk- 开头的 key，请先去 %@ 复制。", p.name)); return@check }
                 app.setAiProvider(p.id, check = false)
                 app.key.save(text)
                 app.aiChanged(check = false)
@@ -286,7 +287,7 @@ class OnboardingActivity : Activity() {
                 setPadding(ui.dp(12), ui.dp(8), ui.dp(12), ui.dp(8))
             }
             sheet.addView(ui.helper(L("听、纪要和翻译都能用，模型已经选好。")).apply { gravity = Gravity.CENTER })
-            sheet.addView(ui.segmented(listOf("openrouter" to "OpenRouter", "zenmux" to "ZenMux"), chosen) { chosen = it; render() })
+            sheet.addView(ui.segmented(listOf("gemini" to "Gemini", "openrouter" to "OpenRouter", "zenmux" to "ZenMux"), chosen) { chosen = it; render() })
             sheet.addView(open)
             sheet.addView(field)
             sheet.addView(status.apply { setPadding(ui.dp(4), 0, ui.dp(4), 0) })

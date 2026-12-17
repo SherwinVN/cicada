@@ -230,6 +230,7 @@ data class AICheck(
         fun owner(key: String): Pair<String, Boolean>? {
             val k = key.trim()
             return when {
+                k.startsWith("AIza") -> "gemini" to false
                 k.startsWith("sk-or-") -> "openrouter" to false
                 k.startsWith("sk-payg") -> "zenmux" to false
                 k.startsWith("sk-mgmt") -> "zenmux" to true

@@ -43,6 +43,9 @@ object ProviderTests {
         "aiNotesGoToTheirModelAndServerTranslationStays" to ::notesApart,
         "aiNotesWithoutTheirOwnKeyUseTheTranslationKey" to ::notesSharedKey,
         "aiARefusedNotesKeyLeavesTranslationWorking" to ::notesKeyRefused,
+        "geminiProviderDefaultsAndKeyFile" to ::geminiProviderDefaultsAndKeyFile,
+        "geminiNativeTtsReturns24kPcm" to ::geminiNativeTtsReturns24kPcm,
+        "geminiLiveClientStreamsAndEmitsTurn" to ::geminiLiveClientStreamsAndEmitsTurn,
         "aiNotesFallBackToTranslationUntilSet" to ::notesConfig,
         "aiNotesWithABadAddressAreNeverSentToTranslation" to ::notesBadAddress,
         "aiACheckTestsNotesApartWithoutFailingTranslation" to ::notesCheck,
@@ -546,6 +549,85 @@ object ProviderTests {
     fun clockIsNotSpeech() {
         for (madeUp in listOf("00:00", "00:00.", "1:02:03")) check(Translator.isNoise(madeUp, 1.2), "noise: $madeUp")
         for (said in listOf("Hello.", "3 点", "15%", "好的")) check(!Translator.isNoise(said, 1.2), "kept: $said")
+    }
+
+    fun geminiProviderDefaultsAndKeyFile() {
+        val cfg = Providers.configFrom(AppSettings(aiProvider = "gemini"))
+        equal("gemini", cfg.provider.id, "provider id")
+        equal("gemini-3.1-flash-lite", cfg.textModel, "default text model")
+        equal("gemini-4-live-translate", cfg.hearModel, "default live hear model")
+        equal("gemini-3.8-flash-lite-tts", cfg.voiceModel, "default native TTS model")
+        check(Providers.isGeminiLive(cfg), "live model detected")
+        equal("ai-key-gemini", Paths.keyFile("gemini").name, "key file name")
+        equal("gemini" to false, AICheck.owner("AIzaSyFakeKey123456"), "AIza key recognized as Gemini")
+    }
+
+    fun geminiNativeTtsReturns24kPcm() {
+        val b64 = Base64.getEncoder()
+        val expected = byteArrayOf(10, 0, 20, 0, 30, 0)
+        val respJson = Json.write(mapOf(
+            "candidates" to listOf(mapOf(
+                "content" to mapOf(
+                    "parts" to listOf(mapOf(
+                        "inlineData" to mapOf("mimeType" to "audio/L16;codec=pcm;rate=24000", "data" to b64.encodeToString(expected))
+                    ))
+                )
+            ))
+        ))
+        val fake = Fake({ url, body ->
+            check(url.endsWith("models/gemini-3.8-flash-lite-tts:generateContent"), "native TTS endpoint: $url")
+            val parsed = Json.parseObject(body)!!
+            val gen = parsed["generationConfig"] as Map<*, *>
+            equal(listOf("AUDIO"), gen["responseModalities"], "AUDIO modality")
+            Transport.Response(200, respJson)
+        })
+        val ling = client(fake, AppSettings(aiProvider = "gemini"))
+        val out = java.io.ByteArrayOutputStream()
+        ling.speech("Xin chào", voice = "Puck") { out.write(it) }
+        equal(expected.toList(), out.toByteArray().toList(), "decoded 24kHz PCM")
+    }
+
+    fun geminiLiveClientStreamsAndEmitsTurn() {
+        val sentFrames = mutableListOf<String>()
+        var capturedListener: WebSocketListener? = null
+        val factory = object : WebSocketFactory {
+            override fun connect(url: String, listener: WebSocketListener): WebSocketConnection {
+                check(url.contains("BidiGenerateContent?key=AIzaTest"), "ws url")
+                capturedListener = listener
+                val conn = object : WebSocketConnection {
+                    override fun sendText(text: String) { sentFrames.add(text) }
+                    override fun close(code: Int, reason: String) {}
+                }
+                listener.onOpen()
+                return conn
+            }
+        }
+        val turns = mutableListOf<Heard>()
+        val client = GeminiLiveClient(
+            apiKey = "AIzaTest",
+            model = "gemini-4-live-translate",
+            target = "vi",
+            wsFactory = factory,
+            onTurn = { turns.add(it) },
+            onError = { throw AssertionError("unexpected error: $it") }
+        )
+        client.start()
+        equal(1, sentFrames.size, "setup frame sent")
+        val setupObj = Json.parseObject(sentFrames[0])!!["setup"] as Map<*, *>
+        equal("models/gemini-4-live-translate", setupObj["model"], "setup model path")
+        capturedListener!!.onText("""{"setupComplete":{}}""")
+        check(client.ready, "ready after setupComplete")
+        client.sendPcm(shortArrayOf(100, -100, 200))
+        equal(2, sentFrames.size, "audio chunk sent")
+        val rt = Json.parseObject(sentFrames[1])!!["realtimeInput"] as Map<*, *>
+        val chunk = (rt["mediaChunks"] as List<*>)[0] as Map<*, *>
+        equal("audio/pcm;rate=16000", chunk["mimeType"], "16kHz PCM mimeType")
+        capturedListener!!.onText("""{"serverContent":{"inputTranscription":{"text":"Let's ship on Friday."}}}""")
+        capturedListener!!.onText("""{"serverContent":{"modelTurn":{"parts":[{"text":"Chúng ta phát hành vào thứ Sáu nhé."}]},"turnComplete":true}}""")
+        equal(1, turns.size, "one turn emitted")
+        equal("Let's ship on Friday.", turns[0].original, "original")
+        equal("Chúng ta phát hành vào thứ Sáu nhé.", turns[0].translation, "translation")
+        client.close()
     }
 
     // MARK: Notes apart (另一个服务)

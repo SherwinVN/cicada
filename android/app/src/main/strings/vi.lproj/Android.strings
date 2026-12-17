@@ -235,3 +235,7 @@
 "这个服务不出声音，用手机的声音" = "Dịch vụ này không có giọng đọc; đang dùng giọng điện thoại";
 "用你的声音读一句英语" = "Nghe thử một câu tiếng Anh bằng giọng của bạn";
 "听起来不像或有杂音？换个安静的地方重录一次。录音只存在这台手机上，可随时删除。" = "Nghe chưa giống hoặc có tạp âm? Hãy ghi âm lại ở nơi yên tĩnh. Bản ghi chỉ lưu trên điện thoại này và có thể xóa bất cứ lúc nào.";
+"要粘贴 AIza 开头的 Gemini key" = "Hãy dán Gemini API key bắt đầu bằng AIza";
+"Live API · 实时翻译" = "Live API · Dịch trực tiếp";
+"Live API · 实时转写" = "Live API · Chép lời trực tiếp";
+"REST · 稳定兜底" = "REST · Dự phòng ổn định";

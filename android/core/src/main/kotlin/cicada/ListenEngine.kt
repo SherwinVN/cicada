@@ -17,6 +17,8 @@ class ListenEngine(
     private var source: AudioSource? = null
     private var audio: LinkedBlockingQueue<ShortArray>? = null
     private var worker: Thread? = null
+    @Volatile private var liveClient: GeminiLiveClient? = null
+    var liveWsFactory: WebSocketFactory = Rfc6455WebSocketFactory
     private val done = HashMap<Int, Heard?>()
     private val segments = HashMap<Int, Segment>()
     private val inFlight = mutableListOf<Future<*>>()
@@ -137,6 +139,8 @@ class ListenEngine(
         fixes?.meetingStarted()
         val segmenter = Segmenter(if (kind == "mic") VoiceGate() else null)
         segmenter.onSegment = ::send
+        val live = startGeminiLiveIfConfigured()
+        liveClient = live
         val queue = LinkedBlockingQueue<ShortArray>()
         audio = queue
         worker = Thread({
@@ -147,11 +151,17 @@ class ListenEngine(
                 if (buf === HOLD) { mineOpen = true; synchronized(mine) { mine.clear() }; holdStart = heardSeconds; continue }
                 if (buf === RELEASE) { if (mineOpen) { mineOpen = false; finishSaying() }; continue }
                 if (mineOpen) synchronized(mine) { mine.add(buf) }
-                segmenter.feed(if (mineOpen || muted) ShortArray(buf.size) else buf)
+                val feed = if (mineOpen || muted) ShortArray(buf.size) else buf
+                if (live != null && live.ready && !live.failed) {
+                    live.sendPcm(feed)
+                } else {
+                    segmenter.feed(feed)
+                }
                 level = Wav.rms(buf)
                 peak = maxOf(peak * 0.995, level)
                 heardSeconds += buf.size / Segmenter.RATE.toDouble()
             }
+            live?.close()
             segmenter.flush()
         }, "ListenWorker").apply { isDaemon = true; start() }
         source = from
@@ -167,6 +177,7 @@ class ListenEngine(
         val id = sessionId ?: return
         listening = false
         source?.let { it.onSamples = null; it.stop() }
+        liveClient?.close(); liveClient = null
         audio?.offer(END)
         worker?.join(5000)
         val deadline = System.currentTimeMillis() + 15_000
@@ -181,6 +192,38 @@ class ListenEngine(
         Log.d("listen: stopped $id, $lineCount lines")
         changed()
         pool.execute { notes.finish() }
+    }
+
+    private fun startGeminiLiveIfConfigured(): GeminiLiveClient? {
+        val cfg = ling.config()
+        if (!Providers.isGeminiLive(cfg)) return null
+        val key = ling.currentKey() ?: return null
+        val client = GeminiLiveClient(
+            apiKey = key,
+            model = cfg.hearModel,
+            target = target,
+            glossary = { notes.glossary() },
+            wsFactory = liveWsFactory,
+            onTurn = { heard ->
+                val seg = Segment(0, Math.round(heardSeconds * 10) / 10.0, ShortArray(0))
+                pool.execute {
+                    var resolved = heard
+                    if (resolved.translation == null && !Languages.same(resolved.lang, target)) {
+                        try {
+                            val t = translator.translate(resolved.original, resolved.lang, target, Translator.Kind.Sentence)
+                            if (t != null) resolved = resolved.copy(translation = t)
+                        } catch (e: Exception) {
+                            Log.d("gemini live: translate failed ${e.message}")
+                        }
+                    }
+                    synchronized(deliverLock) { record(seg, resolved, null) }
+                    changed()
+                }
+            },
+            onError = { err -> Log.d("gemini live: falling back to REST ($err)") }
+        )
+        pool.execute { client.start() }
+        return client
     }
 
     private fun finishSaying() {

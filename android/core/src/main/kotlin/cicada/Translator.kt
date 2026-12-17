@@ -22,8 +22,10 @@ class Translator(private val ling: LingClient, private val transport: Transport 
     // MARK: Hearing
 
     fun hear(clip: Clip, target: String, hint: String?, seconds: Double = 0.0): Heard? {
+        val cfg = ling.config()
+        val hearModel = if (Providers.isGeminiLive(cfg)) Providers.GEMINI_REST_HEAR_FALLBACK else cfg.hearModel
         val reply = ling.chat(hearPrompt(target, hint, glossary()), hearInstruction(target), Priority.Translate,
-                              maxTokens = hearTokens(seconds), timeout = hearTimeout(ling), model = ling.config().hearModel,
+                              maxTokens = hearTokens(seconds), timeout = hearTimeout(ling), model = hearModel,
                               audio = clip.bytes, audioType = clip.type)
         return parseHeard(reply, target, hint, seconds)
     }

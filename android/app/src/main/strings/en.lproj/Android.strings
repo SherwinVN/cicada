@@ -234,3 +234,7 @@
 "用你的声音读一句英语" = "Hear an English sentence in your own voice";
 "听起来不像或有杂音？换个安静的地方重录一次。录音只存在这台手机上，可随时删除。" = "Doesn't sound like you, or noisy? Record again somewhere quiet. The recording stays on this phone and can be deleted anytime.";
 "开源许可" = "Open source licenses";
+"要粘贴 AIza 开头的 Gemini key" = "Paste a Gemini API key starting with AIza";
+"Live API · 实时翻译" = "Live API · Real-time translation";
+"Live API · 实时转写" = "Live API · Real-time transcription";
+"REST · 稳定兜底" = "REST · Stable fallback";
