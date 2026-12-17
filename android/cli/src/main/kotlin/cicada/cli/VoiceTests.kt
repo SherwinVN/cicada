@@ -124,15 +124,15 @@ object VoiceTests {
     fun checkRecording() {
         fun heard(original: String) = Fake(Json.write(mapOf("choices" to listOf(mapOf(
             "message" to mapOf("content" to "LANG: zh-CN\nORIGINAL: $original\nTRANSLATION: Hello everyone."), "finish_reason" to "stop"))), pretty = false))
-        val short = VoiceReference.check(Translator(client(heard("大家好"), AppSettings())), tone(8.0, pad = 0.0), "zh-CN")
-        equal(VoiceReference.Check.Again("录音太短了，请至少朗读 %lld 秒", listOf(10)), short, "under 10 s")
+        val short = VoiceReference.check(Translator(client(heard("大家好"), AppSettings())), tone(4.0, pad = 0.0), "zh-CN")
+        equal(VoiceReference.Check.Again("录音太短了，请至少朗读 %lld 秒", listOf(5)), short, "under 5 s")
         val slow = VoiceReference.check(Translator(client(heard("大家好我是这次会议的主持人"), AppSettings())), tone(12.0), "zh-CN")
         equal(VoiceReference.Check.Again("读得有点慢，克隆的声音也会这么慢。请用平时说话的语速再录一次"), slow, "slow")
         val passage = "大家好，我是这次会议的主持人。今天我们主要讨论新产品的上线计划，包括时间安排、测试范围和市场推广。"
         val ok = VoiceReference.check(Translator(client(heard(passage), AppSettings())), tone(11.0), "zh-CN")
         equal(VoiceReference.Check.Ok(passage, VoiceReference.trim(tone(11.0))), ok, "heard at an ordinary pace, the trimmed clip kept")
-        val padded = VoiceReference.check(Translator(client(heard(passage), AppSettings())), tone(9.5, pad = 2.75), "zh-CN")
-        equal(VoiceReference.Check.Again("录音太短了，请至少朗读 %lld 秒", listOf(10)), padded, "pauses don't count")
+        val padded = VoiceReference.check(Translator(client(heard(passage), AppSettings())), tone(4.2, pad = 2.75), "zh-CN")
+        equal(VoiceReference.Check.Again("录音太短了，请至少朗读 %lld 秒", listOf(5)), padded, "pauses don't count")
         val none = VoiceReference.check(Translator(client(heard("嗯"), AppSettings())), tone(11.0), "zh-CN")
         equal(VoiceReference.Check.Again("没听清录音内容，请换个安静的地方再录一次"), none, "nothing heard")
     }

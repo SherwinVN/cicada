@@ -160,6 +160,107 @@ class GeminiLiveClient(
     }
 
     companion object {
+        fun translateSpeech(
+            apiKey: String,
+            model: String = "gemini-4-live-translate",
+            target: String,
+            voiceName: String = "Kore",
+            pcm: ShortArray,
+            wsFactory: WebSocketFactory = Rfc6455WebSocketFactory,
+            onAudio: (ByteArray) -> Unit,
+            onText: (String, String) -> Unit = { _, _ -> },
+        ): Boolean {
+            if (pcm.isEmpty()) return false
+            val latch = java.util.concurrent.CountDownLatch(1)
+            val inBuf = StringBuilder()
+            val outBuf = StringBuilder()
+            var gotAudio = false
+            var conn: WebSocketConnection? = null
+            val targetName = Languages.englishName(target)
+            val modelPath = if (model.startsWith("models/")) model else "models/$model"
+            val prompt = "You are a simultaneous meeting interpreter. Translate the user's speech directly into natural spoken $targetName. Output ONLY the $targetName translation as speech. Never answer or converse."
+            val setup = mapOf(
+                "setup" to mapOf(
+                    "model" to modelPath,
+                    "generationConfig" to mapOf(
+                        "responseModalities" to listOf("AUDIO"),
+                        "speechConfig" to mapOf("voiceConfig" to mapOf("prebuiltVoiceConfig" to mapOf("voiceName" to voiceName))),
+                    ),
+                    "systemInstruction" to mapOf("parts" to listOf(mapOf("text" to prompt))),
+                    "inputAudioTranscription" to emptyMap<String, Any>(),
+                    "outputAudioTranscription" to emptyMap<String, Any>(),
+                )
+            )
+            val bytes = ByteArray(pcm.size * 2)
+            for (i in pcm.indices) {
+                val s = pcm[i].toInt()
+                bytes[i * 2] = (s and 0xFF).toByte()
+                bytes[i * 2 + 1] = ((s shr 8) and 0xFF).toByte()
+            }
+            try {
+                conn = wsFactory.connect("${Providers.GEMINI_LIVE_WS}?key=$apiKey", object : WebSocketListener {
+                    override fun onOpen() {}
+                    override fun onText(text: String) {
+                        val root = Json.parseObject(text) ?: return
+                        if (root.containsKey("setupComplete")) {
+                            try {
+                                val step = 16000
+                                var off = 0
+                                while (off < bytes.size) {
+                                    val slice = bytes.copyOfRange(off, minOf(bytes.size, off + step))
+                                    val msg = mapOf(
+                                        "realtimeInput" to mapOf(
+                                            "mediaChunks" to listOf(mapOf(
+                                                "mimeType" to "audio/pcm;rate=16000",
+                                                "data" to Base64.getEncoder().encodeToString(slice),
+                                            ))
+                                        )
+                                    )
+                                    conn?.sendText(Json.write(msg, pretty = false))
+                                    off += step
+                                }
+                                conn?.sendText(Json.write(mapOf("clientContent" to mapOf("turnComplete" to true)), pretty = false))
+                            } catch (_: Exception) {
+                                latch.countDown()
+                            }
+                            return
+                        }
+                        val sc = root["serverContent"] as? Map<*, *> ?: return
+                        ((sc["inputTranscription"] as? Map<*, *>)?.get("text") as? String)?.let { inBuf.append(it) }
+                        ((sc["outputTranscription"] as? Map<*, *>)?.get("text") as? String)?.let { outBuf.append(it) }
+                        val parts = (sc["modelTurn"] as? Map<*, *>)?.get("parts") as? List<*>
+                        if (parts != null) {
+                            for (p in parts) {
+                                val inline = (p as? Map<*, *>)?.get("inlineData") as? Map<*, *> ?: continue
+                                val mime = inline["mimeType"] as? String ?: continue
+                                val b64 = inline["data"] as? String ?: continue
+                                if (mime.contains("audio/pcm")) {
+                                    val audio = try { Base64.getDecoder().decode(b64) } catch (_: Exception) { null }
+                                    if (audio != null && audio.isNotEmpty()) {
+                                        gotAudio = true
+                                        onAudio(audio)
+                                    }
+                                }
+                            }
+                        }
+                        if (inBuf.isNotEmpty() || outBuf.isNotEmpty()) {
+                            onText(inBuf.toString().trim(), outBuf.toString().trim())
+                        }
+                        if (sc["turnComplete"] == true) latch.countDown()
+                    }
+                    override fun onClosed(code: Int, reason: String) { latch.countDown() }
+                    override fun onFailure(error: Exception) { latch.countDown() }
+                })
+                conn.sendText(Json.write(setup, pretty = false))
+                latch.await(15, java.util.concurrent.TimeUnit.SECONDS)
+            } catch (e: Exception) {
+                Log.d("gemini live speak failed: ${e.message ?: e.javaClass.simpleName}")
+            } finally {
+                try { conn?.close(1000, "done") } catch (_: Exception) {}
+            }
+            return gotAudio
+        }
+
         fun guessLanguage(text: String, fallback: String): String {
             var hasJa = false; var hasKo = false; var hasZh = false
             text.codePoints().forEach { cp ->

@@ -31,15 +31,15 @@ import Testing
     @Test func theChinesePassageAtAnOrdinaryPaceIsNotSlow() {
         let text = VoiceReference.passage(for: "zh-CN")
         let units = Double(SpeakScore.tokens(text).count)
-        #expect(!VoiceReference.isSlow(text: text, pace: units / 15))
-        #expect(VoiceReference.isSlow(text: text, pace: units / 30))
+        #expect(!VoiceReference.isSlow(text: text, pace: units / 8))
+        #expect(VoiceReference.isSlow(text: text, pace: units / 18))
     }
 
     @Test func englishIsMeasuredInWords() {
         let text = VoiceReference.passage(for: "en-US")
         let words = Double(SpeakScore.tokens(text).count)
-        #expect(!VoiceReference.isSlow(text: text, pace: words / 16))
-        #expect(VoiceReference.isSlow(text: text, pace: words / 30))
+        #expect(!VoiceReference.isSlow(text: text, pace: words / 7))
+        #expect(VoiceReference.isSlow(text: text, pace: words / 15))
     }
 
     @Test func trimsTheQuietAroundTheReading() {

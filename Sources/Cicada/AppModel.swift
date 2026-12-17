@@ -293,6 +293,15 @@ final class AppModel: ObservableObject {
         speak.interpret = { [weak self] wav, from, to, trace in
             await self?.translator.interpret(wav: wav, source: from, target: to, trace: trace)
         }
+        speak.liveSpeak = { [weak self] wav, _, to, onText in
+            guard let self, self.settings.provider.id == .gemini, let key = self.ling.key else { return nil }
+            let h = self.settings.aiConfig.hearModel ?? ""
+            let model = h.lowercased().contains("live") ? h : "gemini-4-live-translate"
+            let voiceID = self.voiceID(for: to) ?? ""
+            let voiceName = voiceID.hasPrefix("cloud:") ? String(voiceID.dropFirst("cloud:".count)) : "Kore"
+            return GeminiLiveClient.translateSpeech(apiKey: key, model: model, target: to, voiceName: voiceName,
+                                                    wav: wav, onText: onText)
+        }
         speak.roomLanguage = { [weak self] in self?.listen.activeLang?.code }
         speak.inputDevice = { [weak self] in self?.systemMic.recordingDevice }
         let roomMic = { [weak self] () -> OutputDevice? in

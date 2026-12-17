@@ -270,9 +270,9 @@ enum VoiceReference {
 
     static func passage(for locale: String) -> String {
         switch VoiceCatalog.key(for: locale) {
-        case "zh": "大家好，我是这次会议的主持人。今天我们主要讨论新产品的上线计划，包括时间安排、测试范围和市场推广。请大家先看一下屏幕上的议程。"
-        case "ja": "皆さん、こんにちは。今日の会議では、新製品の発売計画について話し合います。スケジュール、テストの範囲、そしてマーケティングについて順番に確認しましょう。"
-        default: "Hello everyone, thanks for joining. Today we'll walk through the launch plan for the new product: the schedule, what we still need to test, and how we'll tell people about it. Let's start with the agenda on the screen."
+        case "zh": "大家好，我是这次会议的主持人。今天我们讨论新产品的上线计划和时间安排。"
+        case "ja": "皆さん、こんにちは。今日の会議では、新製品の発売計画とスケジュールを確認しましょう。"
+        default: "Hello everyone, thanks for joining. Today we'll walk through the launch plan and schedule."
         }
     }
 }
@@ -287,8 +287,8 @@ final class VoiceRecorder: ObservableObject {
     @Published private(set) var level: Float = 0
     @Published private(set) var transcript = ""
 
-    static let maxSeconds = 30.0
-    static let minSeconds = 8.0
+    static let maxSeconds = 10.0
+    static let minSeconds = 5.0
 
     private let engine = AVAudioEngine()
     private nonisolated(unsafe) var file: AVAudioFile?

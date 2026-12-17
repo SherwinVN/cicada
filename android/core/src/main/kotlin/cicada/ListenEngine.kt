@@ -73,6 +73,7 @@ class ListenEngine(
     var onWords: (() -> Unit)? = null
 
     var onSaid: ((text: String, lang: String) -> Unit)? = null
+    var onSaidLive: ((pcm: ShortArray, lang: String, onText: (String, String) -> Unit) -> Boolean)? = null
     @Volatile var holding = false; private set
     @Volatile var saying = false; private set
     @Volatile var muted = false
@@ -247,6 +248,23 @@ class ListenEngine(
         val their = theirLanguage
         val me = target
         try {
+            val liveHook = onSaidLive
+            if (liveHook != null) {
+                var liveOrig = ""
+                var liveTrans = ""
+                if (liveHook(pcm, their) { o, tr -> liveOrig = o; liveTrans = tr }) {
+                    val src = liveOrig.ifEmpty { liveTrans }
+                    if (src.isNotEmpty()) {
+                        val n = synchronized(gate) { ++saidCount }
+                        val line = TranscriptLine(id = "m$n", t = t, speaker = "me", src = src, dst = liveTrans.ifEmpty { null },
+                                                  srcLang = me, dstLang = their)
+                        synchronized(gate) { last = null }
+                        store.append(id, line.copy())
+                        onWords?.invoke()
+                    }
+                    return
+                }
+            }
             val heard = translator.hear(encode(pcm), their, me, pcm.size / Segmenter.RATE.toDouble())
             if (heard == null) { sayProblem = Strings.L("没听清，再说一次"); return }
             if (PressSpeech.filler(heard.original)) { Log.d("listen: only a filler heard, not said"); return }

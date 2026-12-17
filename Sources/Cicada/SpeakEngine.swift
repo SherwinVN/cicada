@@ -75,6 +75,7 @@ final class SpeakEngine {
     var onNotice: ((String) -> Void)?
     var translate: ((_ text: String, _ from: String, _ to: String, _ trace: TranslateTrace) async -> String?)?
     var interpret: ((_ wav: Data, _ from: String, _ to: String, _ trace: TranslateTrace) async -> (original: String, translation: String)?)?
+    var liveSpeak: ((_ wav: Data, _ from: String, _ to: String, _ onText: @escaping @Sendable (String, String) -> Void) -> AsyncThrowingStream<Data, Error>?)?
     var onTiming: ((SentenceTiming) -> Void)?
     var onLatency: ((Double) -> Void)?
     var probe: SpeakProbe?
@@ -618,11 +619,13 @@ final class SpeakEngine {
         let route = route?(to) ?? .system(nil)
         if case .stream = route, let device = outputDevice() { configureOutput(format: Self.streamFormat, device: device); try? out.start() }
         let interpret = self.interpret
+        let liveSpeak = self.liveSpeak
+        let useOnDeviceFastPath = !Recognition.cloudOnly && translate != nil
         let startMing = { Task { () -> (original: String, translation: String)? in
             guard let wav, let interpret else { return nil }
             return await interpret(wav, from, to, trace)
         } }
-        let early = quiet ? nil : startMing()
+        let early = (quiet || useOnDeviceFastPath || liveSpeak != nil) ? nil : startMing()
         Task {
             var text = await u.text.value
             finals = []
@@ -637,7 +640,37 @@ final class SpeakEngine {
                 debugLog("speak: quiet press, but the on-device recognizer heard \(text.count) chars: sending")
             }
             if !text.isEmpty { onLive?(.translating, text, "") }
-            let heard = await (early ?? startMing()).value
+            if let liveSpeak, let wav, let device = outputDevice(), (!quiet || !text.isEmpty) {
+                var liveOrig = text
+                var liveTrans = ""
+                if let liveStream = liveSpeak(wav, from, to, { orig, trans in
+                    Task { @MainActor in
+                        if !orig.isEmpty { liveOrig = orig }
+                        if !trans.isEmpty { liveTrans = trans }
+                        self.onLive?(.speaking, liveOrig, liveTrans)
+                    }
+                }) {
+                    phase = .speaking
+                    if await speakStream(liveStream, device: device) {
+                        let finalOrig = liveOrig.isEmpty ? text : liveOrig
+                        let finalTrans = liveTrans
+                        if probe == nil && !finalOrig.isEmpty {
+                            onUtterance?(finalOrig, finalTrans, from, to, Date().timeIntervalSince(pressStarted))
+                        }
+                        if let first = firstAudioAt { onLatency?(first.timeIntervalSince(released)) }
+                        if phase == .speaking { phase = .idle }
+                        onLive?(.idle, finalOrig, finalTrans)
+                        return
+                    }
+                    phase = .translating
+                }
+            }
+            let heard: (original: String, translation: String)?
+            if useOnDeviceFastPath, !text.isEmpty, !PressSpeech.filler(text) {
+                heard = nil
+            } else {
+                heard = await (early ?? startMing()).value
+            }
             debugLog("speak: on-device heard \(text.count) chars, Ming \(heard.map { "\($0.original.count)" } ?? "-") chars")
             if let heard { text = heard.original }
             let short = EchoMatch.units(text).count < 3

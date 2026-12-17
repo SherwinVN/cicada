@@ -65,7 +65,12 @@ class Voice(private val context: Context) {
     @Volatile private var track: AudioTrack? = null
 
     fun speakCloud(ling: LingClient, text: String, voiceName: String?, language: String?,
-                   onStart: () -> Unit, onEnd: () -> Unit, reference: Pair<String, String>? = null): Result {
+                   onStart: () -> Unit, onEnd: () -> Unit, reference: Pair<String, String>? = null): Result =
+        speakPcmStream(onStart, onEnd) { emit ->
+            ling.speech(text, voiceName, language, reference = reference, onPcm = emit)
+        }
+
+    fun speakPcmStream(onStart: () -> Unit, onEnd: () -> Unit, producer: ((ByteArray) -> Unit) -> Unit): Result {
         val rate = LingClient.TTS_RATE
         val t = try {
             AudioTrack.Builder()
@@ -81,7 +86,7 @@ class Voice(private val context: Context) {
         speaking = true
         var frames = 0L
         try {
-            ling.speech(text, voiceName, language, reference = reference) { pcm ->
+            producer { pcm ->
                 if (track !== t) throw Stopped()
                 if (frames == 0L) { t.play(); Log.d("voice: cloud start"); onStart() }
                 t.write(pcm, 0, pcm.size)

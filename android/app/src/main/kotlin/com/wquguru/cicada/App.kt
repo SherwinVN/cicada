@@ -14,6 +14,7 @@ import cicada.Correction
 import cicada.LiveFixes
 import cicada.Vocabulary
 import cicada.AudioSource
+import cicada.GeminiLiveClient
 import cicada.LingClient
 import cicada.ListenEngine
 import cicada.Log
@@ -111,6 +112,30 @@ class CicadaApp : Application() {
         overlay = Overlay(this)
         voice = Voice(this)
         listen.onSaid = ::speakAloud
+        listen.onSaidLive = { pcm, lang, onText ->
+            val cfg = ling.config()
+            val apiKey = key.read()
+            if (cfg.provider.id == "gemini" && !apiKey.isNullOrBlank()) {
+                val model = if (cfg.hearModel.contains("live", ignoreCase = true)) cfg.hearModel else "gemini-4-live-translate"
+                val vid = voiceId(lang)
+                val vname = if (vid.startsWith(VoiceCatalog.CLOUD)) vid.removePrefix(VoiceCatalog.CLOUD) else "Kore"
+                listen.muted = true
+                changed()
+                val res = voice.speakPcmStream(onStart = { changed() }, onEnd = {}) { emit ->
+                    GeminiLiveClient.translateSpeech(apiKey, model, lang, vname, pcm, onAudio = emit, onText = onText)
+                }
+                if (res == Voice.Result.Spoken) {
+                    main.postDelayed({ if (!voice.speaking) { listen.muted = false; changed() } }, 400)
+                    true
+                } else {
+                    listen.muted = false
+                    changed()
+                    false
+                }
+            } else {
+                false
+            }
+        }
         listen.onWords = { main.post { endWatch?.heard(now()); setEnding(endWatch?.pending) } }
         listen.onChange(::changed)
         notes.onChange(::changed)
