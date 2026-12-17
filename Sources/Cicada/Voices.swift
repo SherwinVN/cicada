@@ -272,6 +272,7 @@ enum VoiceReference {
         switch VoiceCatalog.key(for: locale) {
         case "zh": "大家好，我是这次会议的主持人。今天我们主要讨论新产品的上线计划，包括时间安排、测试范围和市场推广。请大家先看一下屏幕上的议程。"
         case "ja": "皆さん、こんにちは。今日の会議では、新製品の発売計画について話し合います。スケジュール、テストの範囲、そしてマーケティングについて順番に確認しましょう。"
+        case "vi": "Xin chào mọi người, cảm ơn đã tham gia. Hôm nay chúng ta sẽ cùng xem qua kế hoạch ra mắt sản phẩm mới: lịch trình, phạm vi kiểm thử và kế hoạch truyền thông. Hãy bắt đầu với chương trình trên màn hình."
         default: "Hello everyone, thanks for joining. Today we'll walk through the launch plan for the new product: the schedule, what we still need to test, and how we'll tell people about it. Let's start with the agenda on the screen."
         }
     }

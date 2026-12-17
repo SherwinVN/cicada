@@ -267,7 +267,10 @@ struct VoiceCloneSheet: View {
     @State private var player: AVAudioPlayer?
     @State private var clonePlaying = false
 
-    private var ownLocale: String { settings.speakFromLang.locale }
+    private var ownLocale: String {
+        if settings.speakFrom.isEmpty || settings.speakFrom == "system" { return "vi-VN" }
+        return settings.speakFromLang.locale
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -278,6 +281,7 @@ struct VoiceCloneSheet: View {
         }
         .padding(28)
         .frame(width: 560)
+        .environment(\.locale, uiLocale)
         .background(Color.white)
         .onDisappear { recorder.cancel(); player?.stop() }
     }

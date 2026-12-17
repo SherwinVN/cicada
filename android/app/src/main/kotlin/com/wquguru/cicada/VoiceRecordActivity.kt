@@ -43,7 +43,7 @@ class VoiceRecordActivity : Activity() {
     private var playingOriginal = false
     private var unobserve: (() -> Unit)? = null
 
-    private val own get() = cicada.settings.targetCode
+    private val own get() = if (cicada.settings.target == "system" && Strings.language == "vi") "vi" else cicada.settings.targetCode
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
