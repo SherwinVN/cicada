@@ -17,7 +17,7 @@ notarize() {
   }
 }
 ARCHS="${ARCH:-arm64 x86_64}"
-rm -f build/Cicada-*.zip build/Cicada-*.dmg build/LiveSubs-*.zip build/LiveSubs-*.dmg build/checksums.txt
+rm -f build/SoHopAI-*.zip build/SoHopAI-*.dmg build/Cicada-*.zip build/Cicada-*.dmg build/LiveSubs-*.zip build/LiveSubs-*.dmg build/checksums.txt
 rm -rf build/dmg && mkdir -p build/dmg
 
 for A in $ARCHS; do
@@ -74,6 +74,6 @@ for A in $ARCHS; do
 done
 
 rm -f build/notary.json
-(cd build && shasum -a 256 Cicada-*.dmg Cicada-*.zip > checksums.txt)
+(cd build && shasum -a 256 SoHopAI-*.dmg SoHopAI-*.zip > checksums.txt)
 echo "Packaged:"
-ls -1 build/Cicada-*.dmg build/Cicada-*.zip build/checksums.txt
+ls -lh build/SoHopAI-*.dmg build/SoHopAI-*.zip build/checksums.txt
