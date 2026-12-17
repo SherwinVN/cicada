@@ -43,13 +43,7 @@ class VoiceRecordActivity : Activity() {
     private var playingOriginal = false
     private var unobserve: (() -> Unit)? = null
 
-    private val own get() = when (VoiceCatalog.key(cicada.settings.targetCode)) {
-        "zh" -> "zh-CN"
-        "ja" -> "ja-JP"
-        else -> "en"
-    }
-
-    private val previewLanguage get() = if (VoiceCatalog.mingSupports(language)) language else "en"
+    private val own get() = cicada.settings.targetCode
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -208,10 +202,10 @@ class VoiceRecordActivity : Activity() {
         page.addView(ui.title(L("录好了，先听听像不像")))
         page.addView(ui.helper(Strings.LF("%lld 秒 · 识别出的文字会与录音一起用于学习你的音色", Math.round(seconds).toInt())).apply { leading(1.5f) }, ui.lp(top = 10))
         val original = clipRow(playingOriginal, false, L("你的原声"), transcript, null) { playOriginal() }
-        val clone = clipRow(app.previewing == DRAFT, true, Strings.LF("用你的声音说%@", VoiceCatalog.title(previewLanguage)), VoiceCatalog.sample(previewLanguage), L("对方会听到这个")) {
+        val clone = clipRow(app.previewing == DRAFT, true, Strings.LF("用你的声音说%@", VoiceCatalog.title(language)), VoiceCatalog.sample(language), L("对方会听到这个")) {
             if (!app.ling.clones) return@clipRow
             stopPlayer()
-            app.previewVoice(DRAFT, previewLanguage, draft = draft(), failed = { android.widget.Toast.makeText(this, it, android.widget.Toast.LENGTH_SHORT).show() })
+            app.previewVoice(DRAFT, language, draft = draft(), failed = { android.widget.Toast.makeText(this, it, android.widget.Toast.LENGTH_SHORT).show() })
         }
         clone.background = ui.rounded(Palette.accentPale, 0)
         page.addView(ui.group(listOf(original, clone), radius = 16).apply { background = ui.rounded(Palette.card, 16, stroke = Palette.line) }, ui.lp(top = 20))

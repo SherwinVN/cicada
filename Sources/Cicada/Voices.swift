@@ -36,10 +36,6 @@ enum VoiceCatalog {
         return base.isEmpty ? "en" : base
     }
 
-    static func mingSupports(_ code: String) -> Bool {
-        ["en", "zh", "ja", "ko", "de", "fr", "es"].contains(key(for: code))
-    }
-
     static func mingLanguage(for code: String) -> String? {
         let k = key(for: code)
         return ["ja", "ko", "de", "fr", "es"].contains(k) ? k : nil
