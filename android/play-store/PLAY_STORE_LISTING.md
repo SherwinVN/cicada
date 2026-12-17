@@ -75,9 +75,9 @@ Khi upload `.aab`, Google Play sẽ hỏi lý do sử dụng các quyền sau �
 4. **`SYSTEM_ALERT_WINDOW`**: Dùng để hiển thị cửa sổ nổi phụ đề/ghi chú trực tiếp trên video khi người dùng bật tính năng này.
 - *Lưu ý:* Google Play thường yêu cầu 1 **video quay màn hình ngắn (30–60 giây)** minh họa người dùng chủ động bật tính năng và thấy thông báo Foreground Service hoạt động.
 
-### C. Chính sách quyền riêng tư (Privacy Policy)
-- Sử dụng file `android/play-store/PRIVACY_POLICY.md` đã tạo sẵn.
-- Đưa lên một trang web công khai (GitHub Pages, Notion public page, hoặc domain riêng của bạn) rồi dán URL vào mục **App content → Privacy policy**.
+### C. Chính sách quyền riêng tư (Privacy Policy) & Video minh họa
+- **URL Chính sách quyền riêng tư (đã xuất bản):** `https://sites.google.com/view/sohop-ai-privacy` *(nguồn: `android/play-store/PRIVACY_POLICY.md`)*
+- **URL Video minh họa Foreground Service (YouTube Unlisted):** `https://youtube.com/shorts/uK-asu54YjM`
 
 ---
 
